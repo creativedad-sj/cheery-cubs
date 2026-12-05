@@ -12,6 +12,8 @@ export function MemoryGameScreen({ navigation }) {
   const { width } = useWindowDimensions();
   const compactBoard = cards.length > 8 || width < 390;
   const extraCompactBoard = cards.length > 10 || width < 360;
+  const tablet = width >= 768;
+  const cardColumns = cards.length <= 6 ? 3 : cards.length <= 8 ? 4 : width >= 768 ? 4 : 4;
 
   return (
     <Screen>
@@ -34,33 +36,47 @@ export function MemoryGameScreen({ navigation }) {
         <Text style={[styles.statsText, compactBoard && styles.statsTextCompact]}>Pairs: {matchedPairs}/{totalPairs}</Text>
       </View>
 
-      <View style={[styles.grid, compactBoard && styles.gridCompact]}>
-        {cards.map((card, index) => (
-          <Pressable
-            key={card.id}
-            onPress={() => handleCardClick(index)}
-            style={({ pressed }) => [
-              styles.card,
-              compactBoard && styles.cardCompact,
-              extraCompactBoard && styles.cardExtraCompact,
-              (card.faceUp || card.matched) && styles.faceUpCard,
-              card.matched && styles.matchedCard,
-              previewPhase && styles.previewCard,
-              pressed && styles.pressed
-            ]}
-          >
-            <Text
-              style={[
-                styles.cardText,
-                compactBoard && styles.cardTextCompact,
-                extraCompactBoard && styles.cardTextExtraCompact,
-                card.faceUp || card.matched ? styles.cardTextVisible : styles.cardTextHidden
+      <View
+        style={[
+          styles.grid,
+          compactBoard && styles.gridCompact,
+          tablet && styles.gridTablet
+        ]}
+      >
+        {cards.map((card, index) => {
+          const cardVisible = card.faceUp || card.matched;
+          return (
+            <Pressable
+              key={card.id}
+              onPress={() => handleCardClick(index)}
+              disabled={previewPhase || card.faceUp || card.matched}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: previewPhase || card.faceUp || card.matched, selected: card.matched }}
+              accessibilityLabel={cardVisible ? card.matched ? `${card.name}, matched` : `${card.name}, face up` : `Hidden card ${index + 1}`}
+              style={({ pressed }) => [
+                styles.card,
+                { width: tablet ? `${100 / cardColumns - 1}%` : `${100 / cardColumns - 2}%` },
+                compactBoard && styles.cardCompact,
+                extraCompactBoard && styles.cardExtraCompact,
+                cardVisible && styles.faceUpCard,
+                card.matched && styles.matchedCard,
+                previewPhase && styles.previewCard,
+                pressed && styles.pressed
               ]}
             >
-              {card.faceUp || card.matched ? card.emoji : '?'}
-            </Text>
-          </Pressable>
-        ))}
+              <Text
+                style={[
+                  styles.cardText,
+                  compactBoard && styles.cardTextCompact,
+                  extraCompactBoard && styles.cardTextExtraCompact,
+                  cardVisible ? styles.cardTextVisible : styles.cardTextHidden
+                ]}
+              >
+                {cardVisible ? card.emoji : '?'}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </Screen>
   );
@@ -113,9 +129,15 @@ const styles = StyleSheet.create({
   gridCompact: {
     gap: 8
   },
+  gridTablet: {
+    maxWidth: 720,
+    alignSelf: 'center',
+    width: '100%'
+  },
   card: {
-    width: '22%',
     aspectRatio: 1,
+    maxWidth: 150,
+    maxHeight: 150,
     borderRadius: 24,
     backgroundColor: palette.purple,
     alignItems: 'center',
@@ -130,7 +152,6 @@ const styles = StyleSheet.create({
     borderRadius: 20
   },
   cardExtraCompact: {
-    width: '21%',
     borderRadius: 18
   },
   faceUpCard: {

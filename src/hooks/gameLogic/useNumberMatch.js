@@ -21,11 +21,7 @@ function buildRound(difficulty) {
   const theme = countingObjects[Math.floor(Math.random() * countingObjects.length)];
   const distractors = shuffle(Array.from({ length: 9 }, (_, index) => index + 1).filter((value) => value !== count)).slice(0, config.options - 1);
 
-  return {
-    count,
-    theme,
-    options: shuffle([count, ...distractors])
-  };
+  return { count, theme, options: shuffle([count, ...distractors]) };
 }
 
 export function useNumberMatch() {
@@ -38,6 +34,7 @@ export function useNumberMatch() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
   const difficulty = getDifficulty('number-match');
 
   const clearTimer = useCallback(() => {
@@ -47,10 +44,11 @@ export function useNumberMatch() {
     }
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  useEffect(() => () => clearTimer(), [clearTimer]);
 
   const nextRound = useCallback(() => {
     clearTimer();
+    answerLockedRef.current = false;
     const next = buildRound(difficulty);
     setRound(next);
     setFeedback({ show: false, type: '', message: '' });
@@ -63,7 +61,12 @@ export function useNumberMatch() {
   }, [nextRound]);
 
   const handleOptionPress = useCallback(async (value) => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     if (value === round.count) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       const nextStats = getProjectedStats('number-match', true);
 
@@ -81,6 +84,7 @@ export function useNumberMatch() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     setFeedback({ show: true, type: 'error', message: phrase });
     recordAttempt('number-match', false);
@@ -90,6 +94,8 @@ export function useNumberMatch() {
     clearTimer();
     timeoutRef.current = setTimeout(() => {
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 900);
   }, [checkAndAwardStickers, clearTimer, getProjectedStats, nextRound, recordAttempt, round.count, speak, vibrate]);
 

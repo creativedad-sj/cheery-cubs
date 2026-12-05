@@ -28,17 +28,13 @@ export function useCountAndPack() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
   const difficulty = getDifficulty('count-and-pack');
   const selectedCountRef = useRef(0);
   const targetCountRef = useRef(0);
 
-  useEffect(() => {
-    selectedCountRef.current = selectedCount;
-  }, [selectedCount]);
-
-  useEffect(() => {
-    targetCountRef.current = targetCount;
-  }, [targetCount]);
+  useEffect(() => { selectedCountRef.current = selectedCount; }, [selectedCount]);
+  useEffect(() => { targetCountRef.current = targetCount; }, [targetCount]);
 
   const clearTimer = useCallback(() => {
     if (timeoutRef.current) {
@@ -47,26 +43,27 @@ export function useCountAndPack() {
     }
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  useEffect(() => () => clearTimer(), [clearTimer]);
 
   const nextRound = useCallback(() => {
     clearTimer();
+    answerLockedRef.current = false;
 
     const config = roundConfig[difficulty] || roundConfig[1];
     const nextTheme = countingObjects[Math.floor(Math.random() * countingObjects.length)];
     const nextTarget = randomInRange(config.targetRange[0], config.targetRange[1]);
     const totalItems = nextTarget + config.extras;
-    const nextItems = shuffle(
-      Array.from({ length: totalItems }, (_, index) => ({
-        id: `${nextTheme.name}-${index}`,
-        selected: false
-      }))
-    );
+    const nextItems = shuffle(Array.from({ length: totalItems }, (_, index) => ({
+      id: `${nextTheme.name}-${index}`,
+      selected: false
+    })));
 
     setTheme(nextTheme);
     setTargetCount(nextTarget);
+    targetCountRef.current = nextTarget;
     setItems(nextItems);
     setSelectedCount(0);
+    selectedCountRef.current = 0;
     setFeedback({ show: false, type: '', message: '' });
     setShowConfetti(false);
     speak(`Pack ${nextTarget} ${nextTheme.name}. Tap them, then tap pack it.`, 'question');
@@ -77,20 +74,30 @@ export function useCountAndPack() {
   }, [nextRound]);
 
   const handleItemPress = useCallback((itemId) => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     setItems((prev) => {
       const nextItems = prev.map((item) => (item.id === itemId ? { ...item, selected: !item.selected } : item));
       const nextSelectedCount = nextItems.filter((item) => item.selected).length;
 
       setSelectedCount(nextSelectedCount);
+      selectedCountRef.current = nextSelectedCount;
       return nextItems;
     });
     setFeedback({ show: false, type: '', message: '' });
   }, []);
 
   const handlePack = useCallback(async () => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     const isCorrect = selectedCountRef.current === targetCountRef.current;
 
     if (isCorrect) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       const nextStats = getProjectedStats('count-and-pack', true);
 
@@ -108,15 +115,23 @@ export function useCountAndPack() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase =
       selectedCountRef.current < targetCountRef.current
         ? `You need ${targetCountRef.current - selectedCountRef.current} more.`
-        : `That is too many. Try taking some out.`;
+        : 'That is too many. Try taking some out.';
 
     setFeedback({ show: true, type: 'error', message: phrase });
     recordAttempt('count-and-pack', false);
     speak(getRandomPhrase(wrongPhrases), 'effect');
     await vibrate();
+
+    clearTimer();
+    timeoutRef.current = setTimeout(() => {
+      setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
+    }, 900);
   }, [checkAndAwardStickers, clearTimer, getProjectedStats, nextRound, recordAttempt, speak, vibrate]);
 
   return {

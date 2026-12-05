@@ -19,6 +19,7 @@ export function useCounting() {
   const [shakeId, setShakeId] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
 
   const difficulty = getDifficulty('counting');
   const maxCount = useMemo(() => (difficulty === 1 ? 5 : difficulty === 2 ? 8 : 10), [difficulty]);
@@ -27,28 +28,22 @@ export function useCounting() {
   const questionModesRef = useRef(questionModes);
   const maxCountRef = useRef(maxCount);
 
-  useEffect(() => {
-    speakRef.current = speak;
-  }, [speak]);
+  useEffect(() => { speakRef.current = speak; }, [speak]);
+  useEffect(() => { questionModesRef.current = questionModes; }, [questionModes]);
+  useEffect(() => { maxCountRef.current = maxCount; }, [maxCount]);
 
-  useEffect(() => {
-    questionModesRef.current = questionModes;
-  }, [questionModes]);
-
-  useEffect(() => {
-    maxCountRef.current = maxCount;
-  }, [maxCount]);
-
-  const clearRoundTimer = () => {
+  const clearRoundTimer = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-  };
+  }, []);
 
-  useEffect(() => clearRoundTimer, []);
+  useEffect(() => () => clearRoundTimer(), [clearRoundTimer]);
 
   const nextRound = useCallback(() => {
+    clearRoundTimer();
+    answerLockedRef.current = false;
     const newCount = Math.floor(Math.random() * maxCountRef.current) + 1;
     const newObject = countingObjects[Math.floor(Math.random() * countingObjects.length)];
 
@@ -56,18 +51,24 @@ export function useCounting() {
     setObject(newObject);
     setFeedback({ show: false, type: '', message: '' });
     setShakeId(null);
+    setShowConfetti(false);
 
     if (questionModesRef.current.includes('sound')) {
       speakRef.current(`How many ${newObject.name}?`);
     }
-  }, []);
+  }, [clearRoundTimer]);
 
   useEffect(() => {
     nextRound();
   }, [nextRound]);
 
   const handleNumberClick = useCallback(async (number) => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     if (number === count) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       setScore((prev) => prev + 1);
       setShowConfetti(true);
@@ -84,6 +85,7 @@ export function useCounting() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     await vibrate();
     setShakeId(number);
@@ -94,8 +96,10 @@ export function useCounting() {
     timeoutRef.current = setTimeout(() => {
       setShakeId(null);
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 800);
-  }, [checkAndAwardStickers, count, getProjectedStats, nextRound, recordAttempt, speak, vibrate]);
+  }, [checkAndAwardStickers, clearRoundTimer, count, getProjectedStats, nextRound, recordAttempt, speak, vibrate]);
 
   return {
     count,

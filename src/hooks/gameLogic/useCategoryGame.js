@@ -19,6 +19,7 @@ export function useCategoryGame(categoryItems, gameId, categoryName) {
   const [shakeId, setShakeId] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
 
   const difficulty = getDifficulty(gameId);
   const optionCount = useMemo(() => (difficulty === 1 ? 2 : difficulty === 2 ? 4 : 6), [difficulty]);
@@ -27,28 +28,22 @@ export function useCategoryGame(categoryItems, gameId, categoryName) {
   const questionModesRef = useRef(questionModes);
   const optionCountRef = useRef(optionCount);
 
-  useEffect(() => {
-    speakRef.current = speak;
-  }, [speak]);
+  useEffect(() => { speakRef.current = speak; }, [speak]);
+  useEffect(() => { questionModesRef.current = questionModes; }, [questionModes]);
+  useEffect(() => { optionCountRef.current = optionCount; }, [optionCount]);
 
-  useEffect(() => {
-    questionModesRef.current = questionModes;
-  }, [questionModes]);
-
-  useEffect(() => {
-    optionCountRef.current = optionCount;
-  }, [optionCount]);
-
-  const clearRoundTimer = () => {
+  const clearRoundTimer = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-  };
+  }, []);
 
-  useEffect(() => clearRoundTimer, []);
+  useEffect(() => () => clearRoundTimer(), [clearRoundTimer]);
 
   const nextRound = useCallback(() => {
+    clearRoundTimer();
+    answerLockedRef.current = false;
     const count = optionCountRef.current;
     const randomIndex = Math.floor(Math.random() * categoryItems.length);
     const newItem = categoryItems[randomIndex];
@@ -59,22 +54,24 @@ export function useCategoryGame(categoryItems, gameId, categoryName) {
     setShuffledItems(options);
     setFeedback({ show: false, type: '', message: '' });
     setShakeId(null);
+    setShowConfetti(false);
 
     if (questionModesRef.current.includes('sound')) {
       speakRef.current(`Find the ${newItem.name || categoryName}`);
     }
-  }, [categoryItems, categoryName]);
+  }, [categoryItems, categoryName, clearRoundTimer]);
 
   useEffect(() => {
     nextRound();
   }, [nextRound]);
 
   const handleItemClick = useCallback(async (item) => {
-    if (!currentItem) {
+    if (!currentItem || answerLockedRef.current) {
       return;
     }
 
     if (item.id === currentItem.id) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       setScore((prev) => prev + 1);
       setShowConfetti(true);
@@ -92,6 +89,7 @@ export function useCategoryGame(categoryItems, gameId, categoryName) {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     await vibrate();
     setShakeId(item.id);
@@ -102,8 +100,10 @@ export function useCategoryGame(categoryItems, gameId, categoryName) {
     timeoutRef.current = setTimeout(() => {
       setShakeId(null);
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 800);
-  }, [checkAndAwardStickers, currentItem, gameId, getProjectedStats, nextRound, recordAttempt, speak, vibrate]);
+  }, [checkAndAwardStickers, clearRoundTimer, currentItem, gameId, getProjectedStats, nextRound, recordAttempt, speak, vibrate]);
 
   return {
     currentItem,

@@ -19,6 +19,7 @@ export function useColorMatch() {
   const [shakeId, setShakeId] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
 
   const difficulty = getDifficulty('color-match');
   const optionCount = useMemo(() => (difficulty === 1 ? 2 : difficulty === 2 ? 4 : 6), [difficulty]);
@@ -27,50 +28,49 @@ export function useColorMatch() {
   const questionModesRef = useRef(questionModes);
   const optionCountRef = useRef(optionCount);
 
-  useEffect(() => {
-    speakRef.current = speak;
-  }, [speak]);
+  useEffect(() => { speakRef.current = speak; }, [speak]);
+  useEffect(() => { questionModesRef.current = questionModes; }, [questionModes]);
+  useEffect(() => { optionCountRef.current = optionCount; }, [optionCount]);
 
-  useEffect(() => {
-    questionModesRef.current = questionModes;
-  }, [questionModes]);
-
-  useEffect(() => {
-    optionCountRef.current = optionCount;
-  }, [optionCount]);
-
-  const clearRoundTimer = () => {
+  const clearRoundTimer = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-  };
+  }, []);
 
-  useEffect(() => clearRoundTimer, []);
+  useEffect(() => () => clearRoundTimer(), [clearRoundTimer]);
 
   const nextRound = useCallback(() => {
+    clearRoundTimer();
+    answerLockedRef.current = false;
     const color = allColors[Math.floor(Math.random() * allColors.length)];
     const colorPool = colorItems.filter((item) => item.color === color);
     const correctItem = colorPool[Math.floor(Math.random() * colorPool.length)];
-
     const wrongItems = shuffle(colorItems.filter((item) => item.color !== color)).slice(0, optionCountRef.current - 1);
 
     setTargetColor(color);
     setOptions(shuffle([correctItem, ...wrongItems]));
     setFeedback({ show: false, type: '', message: '' });
     setShakeId(null);
+    setShowConfetti(false);
 
     if (questionModesRef.current.includes('sound')) {
       speakRef.current(`Find something ${color}`);
     }
-  }, []);
+  }, [clearRoundTimer]);
 
   useEffect(() => {
     nextRound();
   }, [nextRound]);
 
   const handleItemClick = useCallback(async (item) => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     if (item.color === targetColor) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       setScore((prev) => prev + 1);
       setShowConfetti(true);
@@ -87,6 +87,7 @@ export function useColorMatch() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     await vibrate();
     setShakeId(item.id);
@@ -97,8 +98,10 @@ export function useColorMatch() {
     timeoutRef.current = setTimeout(() => {
       setShakeId(null);
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 800);
-  }, [checkAndAwardStickers, getProjectedStats, nextRound, recordAttempt, speak, targetColor, vibrate]);
+  }, [checkAndAwardStickers, clearRoundTimer, getProjectedStats, nextRound, recordAttempt, speak, targetColor, vibrate]);
 
   return {
     targetColor,

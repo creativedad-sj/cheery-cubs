@@ -16,6 +16,7 @@ export function useTapCount() {
   const [showConfetti, setShowConfetti] = useState(false);
   const completeTimerRef = useRef(null);
   const roundTimerRef = useRef(null);
+  const roundLockedRef = useRef(false);
 
   const difficulty = getDifficulty('tap-count');
   const maxCount = difficulty === 1 ? 5 : difficulty === 2 ? 8 : 10;
@@ -23,54 +24,49 @@ export function useTapCount() {
   const speakRef = useRef(speak);
   const nextRoundRef = useRef(null);
 
-  useEffect(() => {
-    speakRef.current = speak;
-  }, [speak]);
+  useEffect(() => { speakRef.current = speak; }, [speak]);
 
   const clearTimers = useCallback(() => {
     if (completeTimerRef.current) {
       clearTimeout(completeTimerRef.current);
       completeTimerRef.current = null;
     }
-
     if (roundTimerRef.current) {
       clearTimeout(roundTimerRef.current);
       roundTimerRef.current = null;
     }
   }, []);
 
-  useEffect(() => clearTimers, [clearTimers]);
+  useEffect(() => () => clearTimers(), [clearTimers]);
 
   const nextRound = useCallback(() => {
     clearTimers();
+    roundLockedRef.current = false;
     const count = Math.floor(Math.random() * maxCount) + 1;
     const obj = countingObjects[Math.floor(Math.random() * countingObjects.length)];
 
     setTargetCount(count);
     setTappedCount(0);
-    setItems(
-      Array.from({ length: count }, (_, index) => ({
-        id: `${obj.name}-${index}`,
-        emoji: obj.emoji,
-        name: obj.name,
-        tapped: false,
-        order: null
-      }))
-    );
+    setItems(Array.from({ length: count }, (_, index) => ({
+      id: `${obj.name}-${index}`,
+      emoji: obj.emoji,
+      name: obj.name,
+      tapped: false,
+      order: null
+    })));
     setFeedback({ show: false, type: '', message: '' });
     setShowConfetti(false);
     speakRef.current(`Count ${count} ${obj.name}`, 'question');
   }, [clearTimers, maxCount]);
 
-  useEffect(() => {
-    nextRoundRef.current = nextRound;
-  }, [nextRound]);
-
-  useEffect(() => {
-    nextRound();
-  }, [nextRound]);
+  useEffect(() => { nextRoundRef.current = nextRound; }, [nextRound]);
+  useEffect(() => { nextRound(); }, [nextRound]);
 
   const handleTap = useCallback((index) => {
+    if (roundLockedRef.current) {
+      return;
+    }
+
     setItems((prev) => {
       if (prev[index]?.tapped) {
         return prev;
@@ -78,16 +74,13 @@ export function useTapCount() {
 
       const nextItems = [...prev];
       const newTappedCount = nextItems.filter((item) => item.tapped).length + 1;
-      nextItems[index] = {
-        ...nextItems[index],
-        tapped: true,
-        order: newTappedCount
-      };
+      nextItems[index] = { ...nextItems[index], tapped: true, order: newTappedCount };
 
       setTappedCount(newTappedCount);
       speakRef.current(String(newTappedCount), 'effect');
 
       if (newTappedCount === prev.length) {
+        roundLockedRef.current = true;
         clearTimers();
         completeTimerRef.current = setTimeout(() => {
           const phrase = getRandomPhrase(correctPhrases);
