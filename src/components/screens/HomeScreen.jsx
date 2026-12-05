@@ -6,8 +6,7 @@ import { useSettings } from '../../contexts/SettingsContext';
 import {
   childStages,
   childStagesById,
-  getFeaturedGamesForStage,
-  skillAreasById
+  getAllGamesForStage
 } from '../../utils/constants';
 import { palette } from '../../theme/palette';
 
@@ -24,17 +23,21 @@ function HeaderButton({ label, title, onPress }) {
   );
 }
 
-function GameCard({ game, caption, onPress }) {
+function GameCard({ game, onPress, isTablet }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.gameWrap, pressed && styles.pressed]}>
-      <LinearGradient colors={game.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.gameCard}>
-        <View style={styles.gameTop}>
-          <Text style={styles.gameIcon}>{game.icon}</Text>
-          <Text style={styles.gameTitle}>{game.title}</Text>
-        </View>
-        <View style={styles.gameBottom}>
-          <Text style={styles.gameCaption}>{caption || game.learningGoal}</Text>
-        </View>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Play ${game.title}`}
+      style={({ pressed }) => [
+        styles.gameWrap,
+        isTablet && styles.gameWrapTablet,
+        pressed && styles.pressed
+      ]}
+    >
+      <LinearGradient colors={game.colors} style={[styles.gameCard, isTablet && styles.gameCardTablet]}>
+        <Text style={[styles.gameIcon, isTablet && styles.gameIconTablet]}>{game.icon}</Text>
+        <Text style={[styles.gameTitle, isTablet && styles.gameTitleTablet]}>{game.title}</Text>
       </LinearGradient>
     </Pressable>
   );
@@ -54,21 +57,9 @@ function StageCard({ stage, selected, onPress, isTablet }) {
         pressed && styles.pressed
       ]}
     >
-      <View style={styles.stageTopRow}>
-        <View>
-          <Text style={styles.stageTitle}>{stage.title}</Text>
-          <Text style={styles.stageAge}>{stage.ageLabel}</Text>
-        </View>
-        {selected ? <Text style={styles.stageSelected}>Selected</Text> : null}
-      </View>
+      <Text style={styles.stageTitle}>{stage.title}</Text>
+      <Text style={styles.stageAge}>{stage.ageLabel}</Text>
       <Text style={styles.stageBody}>{stage.description}</Text>
-      <View style={styles.stagePills}>
-        {stage.featuredSkills.map((skillId) => (
-          <View key={skillId} style={styles.stagePill}>
-            <Text style={styles.stagePillText}>{skillAreasById[skillId]?.title || skillId}</Text>
-          </View>
-        ))}
-      </View>
     </Pressable>
   );
 }
@@ -76,10 +67,7 @@ function StageCard({ stage, selected, onPress, isTablet }) {
 export function HomeScreen({ navigation }) {
   const { childStageId, setChildStageId } = useSettings();
   const selectedStage = childStagesById[childStageId] || null;
-  const featuredGames = selectedStage ? getFeaturedGamesForStage(selectedStage.id) : [];
-  const primaryGame = featuredGames[0] || null;
-  const alternateGames = featuredGames.slice(1);
-
+  const ageGames = selectedStage ? getAllGamesForStage(selectedStage.id) : [];
   const { width } = useWindowDimensions();
   const isTablet = width >= 768;
 
@@ -94,98 +82,60 @@ export function HomeScreen({ navigation }) {
         </View>
       </View>
 
-      <LinearGradient colors={['#FFEDD5', '#FFFFFF']} style={styles.heroCard}>
-        <View style={styles.heroBadge}>
-          <Text style={styles.heroBadgeText}>Made for parents</Text>
-        </View>
-        <Text style={styles.brand}>Choose a stage and start playing.</Text>
-        <Text style={styles.subheading}>We’ll recommend the strongest games for your child’s age today.</Text>
-        <Pressable
-          onPress={() => navigation.navigate('AllGames')}
-          accessibilityRole="button"
-          accessibilityLabel="Browse all games"
-          style={styles.browseButton}
-        >
-          <Text style={styles.browseButtonText}>Browse all games</Text>
-        </Pressable>
-      </LinearGradient>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Choose an age range</Text>
-        <Text style={styles.sectionHint}>Pick the stage that feels right today.</Text>
-        <View style={[styles.stageGrid, isTablet && styles.stageGridTablet]}>
-          {childStages.map((stage) => (
-            <StageCard
-              key={stage.id}
-              stage={stage}
-              selected={childStageId === stage.id}
-              onPress={() => setChildStageId(stage.id)}
-              isTablet={isTablet}
-            />
-          ))}
-        </View>
-      </View>
-
-      {selectedStage ? (
+      {!selectedStage ? (
         <>
-          {primaryGame ? (
-            <View style={styles.section}>
-              <View style={styles.sectionTitleRow}>
-                <View>
-                  <Text style={styles.sectionLabel}>Start here</Text>
-                  <Text style={styles.sectionHint}>A strong first pick for {selectedStage.title.toLowerCase()}.</Text>
-                </View>
-                <View style={styles.stageSummaryPill}>
-                  <Text style={styles.stageSummaryText}>{selectedStage.ageLabel}</Text>
-                </View>
-              </View>
-
-              <Pressable
-                onPress={() => navigation.navigate(primaryGame.route)}
-                accessibilityRole="button"
-                accessibilityLabel={`Start ${primaryGame.title}`}
-                style={({ pressed }) => [styles.primaryCardWrap, pressed && styles.pressed]}
-              >
-                <LinearGradient colors={primaryGame.colors} style={styles.primaryCard}>
-                  <View style={styles.primaryIconWrap}>
-                    <Text style={styles.primaryIcon}>{primaryGame.icon}</Text>
-                  </View>
-                  <View style={styles.primaryCopy}>
-                    <Text style={styles.primaryEyebrow}>Recommended game</Text>
-                    <Text style={styles.primaryTitle}>{primaryGame.title}</Text>
-                    <Text style={styles.primaryBody}>{primaryGame.learningGoal}</Text>
-                  </View>
-                  <View style={styles.primaryAction}>
-                    <Text style={styles.primaryActionText}>Start</Text>
-                  </View>
-                </LinearGradient>
-              </Pressable>
-
-              {alternateGames.length > 0 ? (
-                <View style={styles.alternateGrid}>
-                  {alternateGames.map((game) => (
-                    <Pressable
-                      key={game.route}
-                      onPress={() => navigation.navigate(game.route)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Start ${game.title}`}
-                      style={({ pressed }) => [styles.alternateWrap, pressed && styles.pressed]}
-                    >
-                      <LinearGradient colors={game.colors} style={styles.alternateCard}>
-                        <Text style={styles.alternateIcon}>{game.icon}</Text>
-                        <View style={styles.alternateCopy}>
-                          <Text style={styles.alternateTitle}>{game.title}</Text>
-                          <Text style={styles.alternateBody} numberOfLines={2}>{game.learningGoal}</Text>
-                        </View>
-                      </LinearGradient>
-                    </Pressable>
-                  ))}
-                </View>
-              ) : null}
+          <LinearGradient colors={['#FFEDD5', '#FFFFFF']} style={styles.heroCard}>
+            <View style={styles.heroBadge}>
+              <Text style={styles.heroBadgeText}>Made for parents</Text>
             </View>
-          ) : null}
+            <Text style={styles.brand}>Choose a stage</Text>
+            <Text style={styles.subheading}>Choose the age range once, then your child can tap any game.</Text>
+          </LinearGradient>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Choose an age range</Text>
+            <View style={[styles.stageGrid, isTablet && styles.stageGridTablet]}>
+              {childStages.map((stage) => (
+                <StageCard
+                  key={stage.id}
+                  stage={stage}
+                  selected={false}
+                  onPress={() => setChildStageId(stage.id)}
+                  isTablet={isTablet}
+                />
+              ))}
+            </View>
+          </View>
         </>
-      ) : null}
+      ) : (
+        <>
+          <View style={styles.selectedStageHeader}>
+            <View>
+              <Text style={styles.selectedStageTitle}>{selectedStage.title}</Text>
+              <Text style={styles.selectedStageAge}>{selectedStage.ageLabel}</Text>
+            </View>
+            <Pressable
+              onPress={() => setChildStageId('')}
+              accessibilityRole="button"
+              accessibilityLabel="Change age range"
+              style={styles.changeStageButton}
+            >
+              <Text style={styles.changeStageText}>Change</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.gameGrid}>
+            {ageGames.map((game) => (
+              <GameCard
+                key={game.route}
+                game={game}
+                isTablet={isTablet}
+                onPress={() => navigation.navigate(game.route)}
+              />
+            ))}
+          </View>
+        </>
+      )}
     </Screen>
   );
 }
@@ -257,19 +207,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: palette.textSecondary,
     lineHeight: 24
-  },
-  browseButton: {
-    alignSelf: 'flex-start',
-    marginTop: 16,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 12
-  },
-  browseButtonText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: palette.textPrimary
   },
   section: {
     marginBottom: 22
@@ -382,13 +319,15 @@ const styles = StyleSheet.create({
     gap: 12
   },
   gameWrap: {
-    width: '47%'
+    width: '47%',
+    borderRadius: 32,
+    overflow: 'hidden'
   },
   gameCard: {
-    borderRadius: 32,
     height: 196,
+    borderRadius: 32,
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     padding: 18,
     shadowColor: 'rgba(0,0,0,0.12)',
     shadowOpacity: 1,
@@ -403,12 +342,13 @@ const styles = StyleSheet.create({
     gap: 8
   },
   gameIcon: {
-    fontSize: 42
+    fontSize: 48,
+    marginBottom: 10
   },
   gameTitle: {
     color: '#FFFFFF',
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '900',
     textAlign: 'center'
   },
   gameBottom: {
@@ -592,6 +532,52 @@ const styles = StyleSheet.create({
     lineHeight: 20
   },
   tabletContent: {
+    maxWidth: 980,
+    alignSelf: 'center',
+    width: '100%',
+    paddingHorizontal: 24
+  },
+  selectedStageHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    marginBottom: 16
+  },
+  selectedStageTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: palette.textPrimary
+  },
+  selectedStageAge: {
+    marginTop: 4,
+    fontSize: 14,
+    fontWeight: '700',
+    color: palette.secondary
+  },
+  changeStageButton: {
+    backgroundColor: '#F0FDFA',
+    borderRadius: 999,
+    paddingVertical: 10,
     paddingHorizontal: 16
+  },
+  changeStageText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: palette.secondary
+  },
+  gameGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12
+  },
+  gameWrapTablet: {
+    width: '32%'
+  },
+  gameCardTablet: {
+    height: 220
   }
 });
