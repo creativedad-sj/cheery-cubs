@@ -18,11 +18,11 @@ export function useBabyPutInTakeOut() {
   );
 
   const handleToyPress = (itemId) => {
-    setInBasketIds((prev) => {
-      const next = prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId];
-      speak(next.includes(itemId) ? 'In the basket.' : 'Out of the basket.', 'question');
-      return next;
-    });
+    const isInBasket = inBasketIds.includes(itemId);
+    setInBasketIds((prev) =>
+      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
+    );
+    speak(isInBasket ? 'Out of the basket.' : 'In the basket.', 'question');
   };
 
   const resetBasket = () => {

@@ -16,8 +16,21 @@ const bubblePalettes = [
   ['#FFFFFF', '#E0E7FF']
 ];
 
+const gardenDriftOrder = [
+  { translateY: -6, rotate: '-2deg' },
+  { translateY: 4, rotate: '1deg' },
+  { translateY: -3, rotate: '2deg' },
+  { translateY: 7, rotate: '-1deg' },
+  { translateY: -5, rotate: '1deg' },
+  { translateY: 3, rotate: '-2deg' }
+];
+
 function LetterBubble({ item, index, onPress, highlighted, compact }) {
   const colors = item.collected ? ['#BBF7D0', '#86EFAC'] : bubblePalettes[index % bubblePalettes.length];
+  const drift = gardenDriftOrder[index % gardenDriftOrder.length];
+  const driftStyle = compact
+    ? { transform: [{ translateY: drift.translateY * 0.65 }, { rotate: drift.rotate }] }
+    : { transform: [{ translateY: drift.translateY }, { rotate: drift.rotate }] };
 
   return (
     <Pressable
@@ -25,6 +38,7 @@ function LetterBubble({ item, index, onPress, highlighted, compact }) {
       style={({ pressed }) => [
         styles.bubble,
         compact && styles.bubbleCompact,
+        driftStyle,
         item.collected && styles.bubbleCollected,
         highlighted && styles.bubbleWrong,
         pressed && !item.collected && styles.bubblePressed
@@ -62,9 +76,7 @@ export function LetterHuntScreen({ navigation }) {
         <LinearGradient colors={['#FFFFFF', '#FFF7ED']} style={styles.promptCard}>
           <Text style={styles.promptEyebrow}>Collect the letter</Text>
           <Text style={styles.promptTitle}>Find all {targetLetter}s</Text>
-          <Text style={styles.promptBody}>
-            {mixCase ? `Tap every matching ${targetVariants.join(' / ')} in the garden.` : 'Tap every matching letter in the garden.'}
-          </Text>
+          <Text style={styles.promptBody}>{mixCase ? `${targetVariants.join(' / ')} are hiding in the garden.` : 'The matching letters are hiding in the garden.'}</Text>
         </LinearGradient>
 
         <Pressable onPress={() => speak(`Find all ${targetLetter}s`, 'question')} style={styles.soundButton}>
@@ -252,7 +264,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignContent: 'center',
     justifyContent: 'center',
-    gap: 12
+    gap: 12,
+    paddingHorizontal: 4,
+    paddingTop: 4
   },
   gardenGridCompact: {
     gap: 10

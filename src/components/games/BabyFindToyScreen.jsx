@@ -7,7 +7,12 @@ import { palette } from '../../theme/palette';
 
 function BlanketCard({ blanket, toy, onPress }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.blanketWrap, pressed && styles.blanketWrapPressed]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={blanket.revealed ? (blanket.hasToy ? `${toy.name} found` : 'Empty basket') : 'Look under this basket'}
+      style={({ pressed }) => [styles.blanketWrap, pressed && styles.blanketWrapPressed]}
+    >
       <LinearGradient colors={['#FFFFFF', '#E9D5FF']} style={styles.blanketCard}>
         <Text style={styles.blanketEmoji}>{blanket.revealed ? (blanket.hasToy ? toy.emoji : '🫣') : '🧺'}</Text>
         <Text style={styles.blanketLabel}>

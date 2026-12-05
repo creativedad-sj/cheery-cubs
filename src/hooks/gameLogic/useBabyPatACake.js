@@ -16,9 +16,10 @@ export function useBabyPatACake() {
   const step = useMemo(() => steps[stepIndex], [stepIndex]);
 
   const handleTap = () => {
+    const nextIndex = (stepIndex + 1) % steps.length;
     speak(step.label, 'question');
     setSparkleCount((prev) => prev + 1);
-    setStepIndex((prev) => (prev + 1) % steps.length);
+    setStepIndex(nextIndex);
   };
 
   return {

@@ -7,10 +7,34 @@ import { useVibration } from '../useVibration';
 
 const letterFamilies = [
   {
+    id: 'a',
+    clue: 'A',
+    variants: ['A', 'a'],
+    distractors: ['H', 'R', '4', 'M', 'K']
+  },
+  {
     id: 'b',
     clue: 'B',
     variants: ['B', 'b'],
     distractors: ['R', 'P', 'D', '6', '8']
+  },
+  {
+    id: 'c',
+    clue: 'C',
+    variants: ['C', 'c'],
+    distractors: ['G', 'O', 'U', 'e', '0']
+  },
+  {
+    id: 'e',
+    clue: 'E',
+    variants: ['E', 'e'],
+    distractors: ['F', 'B', '3', 'C', 'G']
+  },
+  {
+    id: 'h',
+    clue: 'H',
+    variants: ['H', 'h'],
+    distractors: ['M', 'N', 'A', 'k', 'b']
   },
   {
     id: 'm',
@@ -35,6 +59,18 @@ const letterFamilies = [
     clue: 'S',
     variants: ['S', 's'],
     distractors: ['5', 'C', 'Z', 'G', '2']
+  },
+  {
+    id: 'p',
+    clue: 'P',
+    variants: ['P', 'p'],
+    distractors: ['R', 'B', 'F', '9', 'D']
+  },
+  {
+    id: 'u',
+    clue: 'U',
+    variants: ['U', 'u'],
+    distractors: ['V', 'O', 'C', 'J', 'n']
   }
 ];
 

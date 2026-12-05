@@ -16,9 +16,10 @@ export function useBabyByeBye() {
   const friend = useMemo(() => friends[friendIndex % friends.length], [friendIndex]);
 
   const handleWave = () => {
+    const nextIndex = (friendIndex + 1) % friends.length;
     setWaveCount((prev) => prev + 1);
     speak(`Bye-bye, ${friend.name}!`, 'question');
-    setFriendIndex((prev) => prev + 1);
+    setFriendIndex(nextIndex);
   };
 
   return {

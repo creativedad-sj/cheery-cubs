@@ -25,7 +25,12 @@ export function BabyPatACakeScreen({ navigation }) {
           <Text style={styles.stepHelper}>{step.helper}</Text>
         </View>
 
-        <Pressable onPress={handleTap} style={({ pressed }) => [styles.tapWrap, pressed && styles.tapWrapPressed]}>
+        <Pressable
+          onPress={handleTap}
+          accessibilityRole="button"
+          accessibilityLabel={`${step.label}. Tap to continue the rhyme`}
+          style={({ pressed }) => [styles.tapWrap, pressed && styles.tapWrapPressed]}
+        >
           <LinearGradient colors={['#FFFFFF', '#FED7AA']} style={styles.tapCard}>
             <Text style={styles.tapHands}>👏</Text>
             <Text style={styles.tapText}>Tap to clap</Text>

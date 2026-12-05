@@ -22,9 +22,10 @@ export function useBabyPeekaboo() {
       return;
     }
 
-    setCurrentIndex((prev) => prev + 1);
+    const nextIndex = (currentIndex + 1) % friends.length;
+    setCurrentIndex(nextIndex);
     setIsHidden(true);
-    speak('Hide again.', 'effect');
+    speak(`Who is hiding?`, 'effect');
   };
 
   return {

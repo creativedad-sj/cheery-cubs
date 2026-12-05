@@ -20,7 +20,12 @@ export function BabyMirrorPlayScreen({ navigation }) {
       footerTip="Hold your own face close, copy the expression slowly, and give your baby time to watch or imitate."
     >
       <View style={styles.stageCenter}>
-        <Pressable onPress={nextFace} style={({ pressed }) => [styles.mirrorWrap, pressed && styles.mirrorWrapPressed]}>
+        <Pressable
+          onPress={nextFace}
+          accessibilityRole="button"
+          accessibilityLabel={`Mirror face: ${face.title}. Tap to change face`}
+          style={({ pressed }) => [styles.mirrorWrap, pressed && styles.mirrorWrapPressed]}
+        >
           <LinearGradient colors={['#FFFFFF', '#EDE9FE']} style={styles.mirrorCard}>
             <Text style={styles.faceEmoji}>{face.emoji}</Text>
             <Text style={styles.faceTitle}>{face.title} face</Text>

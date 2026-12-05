@@ -34,8 +34,9 @@ export function useBabyFindToy() {
   );
 
   const handleBlanketPress = (index) => {
-    if (round.revealedIndex !== null) {
-      setRound((prev) => nextRound(toys.findIndex((toy) => toy.id === prev.toy.id)));
+    if (round.revealedIndex === round.hiddenIndex) {
+      const currentToyIndex = toys.findIndex((toy) => toy.id === round.toy.id);
+      setRound(nextRound(currentToyIndex));
       speak('Hide the toy again.', 'effect');
       return;
     }
@@ -47,7 +48,7 @@ export function useBabyFindToy() {
       return;
     }
 
-    speak(`Not here. Let's look again.`, 'effect');
+    speak("Not here. Let's look again.", 'effect');
   };
 
   return {

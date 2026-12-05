@@ -27,7 +27,13 @@ export function BabyPutInTakeOutScreen({ navigation }) {
 
         <View style={styles.toyRow}>
           {items.map((item) => (
-            <Pressable key={item.id} onPress={() => handleToyPress(item.id)} style={({ pressed }) => [styles.toyWrap, pressed && styles.toyWrapPressed]}>
+            <Pressable
+              key={item.id}
+              onPress={() => handleToyPress(item.id)}
+              accessibilityRole="button"
+              accessibilityLabel={item.inBasket ? 'Take this toy out of the basket' : 'Put this toy in the basket'}
+              style={({ pressed }) => [styles.toyWrap, pressed && styles.toyWrapPressed]}
+            >
               <LinearGradient colors={item.inBasket ? ['#BBF7D0', '#86EFAC'] : ['#FFFFFF', '#FDE68A']} style={styles.toyCard}>
                 <Text style={styles.toyEmoji}>{item.emoji}</Text>
                 <Text style={styles.toyLabel}>{item.inBasket ? 'In' : 'Tap'}</Text>
@@ -37,7 +43,12 @@ export function BabyPutInTakeOutScreen({ navigation }) {
         </View>
 
         {allInBasket ? (
-          <Pressable onPress={resetBasket} style={styles.resetWrap}>
+          <Pressable
+            onPress={resetBasket}
+            accessibilityRole="button"
+            accessibilityLabel="Take all toys out of the basket"
+            style={styles.resetWrap}
+          >
             <LinearGradient colors={['#F97316', '#FB7185']} style={styles.resetCard}>
               <Text style={styles.resetText}>Take them out</Text>
             </LinearGradient>

@@ -268,6 +268,24 @@ export const patternThemes = [
       { id: 'teddy', name: 'Teddy', emoji: '\u{1F9F8}', colors: ['#F5D0A9', '#C08457'] },
       { id: 'block', name: 'Block', emoji: '\u{1F9F1}', colors: ['#FDBA74', '#F97316'] }
     ]
+  },
+  {
+    id: 'ocean',
+    name: 'Ocean',
+    items: [
+      { id: 'fish', name: 'Fish', emoji: '\u{1F41F}', colors: ['#7DD3FC', '#0EA5E9'] },
+      { id: 'shell', name: 'Shell', emoji: '\u{1F41A}', colors: ['#F9A8D4', '#EC4899'] },
+      { id: 'starfish', name: 'Star', emoji: '\u2B50', colors: ['#FDE68A', '#F59E0B'] }
+    ]
+  },
+  {
+    id: 'dress-up',
+    name: 'Dress Up',
+    items: [
+      { id: 'hat', name: 'Hat', emoji: '\u{1F452}', colors: ['#C4B5FD', '#8B5CF6'] },
+      { id: 'shoe', name: 'Shoe', emoji: '\u{1F45F}', colors: ['#FCA5A5', '#EF4444'] },
+      { id: 'bag', name: 'Bag', emoji: '\u{1F45C}', colors: ['#86EFAC', '#22C55E'] }
+    ]
   }
 ];
 

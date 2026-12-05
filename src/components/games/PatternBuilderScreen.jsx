@@ -69,7 +69,7 @@ export function PatternBuilderScreen({ navigation }) {
       <View style={styles.promptRow}>
         <LinearGradient colors={['#FFFFFF', '#FFF7ED']} style={styles.promptCard}>
           <Text style={styles.promptTitle}>{title}</Text>
-          <Text style={styles.promptBody}>{`${hint} Use the builder tray to fill the empty spot.`}</Text>
+          <Text style={styles.promptBody}>{`${hint} Fill the empty spot with the matching piece.`}</Text>
         </LinearGradient>
 
         <Pressable onPress={() => speak(`${title}. ${hint}`, 'question')} style={styles.soundButton}>
@@ -81,7 +81,12 @@ export function PatternBuilderScreen({ navigation }) {
 
       <LinearGradient colors={['#FFF7ED', '#FFEDD5']} style={styles.stageCard}>
         <View style={styles.ruleCard}>
-          <Text style={styles.ruleTitle}>Repeat this part</Text>
+          <View style={styles.ruleHeader}>
+            <Text style={styles.ruleTitle}>Repeat this part</Text>
+            <View style={styles.repeatBadge}>
+              <Text style={styles.repeatBadgeText}>{'\u21BA Again'}</Text>
+            </View>
+          </View>
           <View style={[styles.ruleRow, compact && styles.ruleRowCompact]}>
             {ruleItems.map((item, index) => (
               <PatternPiece
@@ -117,7 +122,7 @@ export function PatternBuilderScreen({ navigation }) {
         </View>
 
         <View style={styles.trayCard}>
-          <Text style={styles.trayTitle}>Builder tray</Text>
+          <Text style={styles.trayTitle}>Pick a piece</Text>
           <View style={styles.trayRow}>
             {trayItems.map((item) => (
               <Pressable
@@ -203,13 +208,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     marginBottom: 10
   },
+  ruleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 6
+  },
   ruleTitle: {
     fontSize: 11,
     fontWeight: '800',
     color: palette.textSecondary,
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    marginBottom: 6
+    textTransform: 'uppercase'
+  },
+  repeatBadge: {
+    borderRadius: 999,
+    backgroundColor: '#FED7AA',
+    paddingHorizontal: 10,
+    paddingVertical: 4
+  },
+  repeatBadgeText: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: '#C2410C',
+    textTransform: 'uppercase'
   },
   ruleRow: {
     flexDirection: 'row',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Screen } from '../common/Screen';
 import { useSettings } from '../../contexts/SettingsContext';
@@ -7,14 +7,18 @@ import {
   childStages,
   childStagesById,
   getFeaturedGamesForStage,
-  getGamesForStageAndSkill,
   skillAreasById
 } from '../../utils/constants';
 import { palette } from '../../theme/palette';
 
-function HeaderButton({ label, onPress }) {
+function HeaderButton({ label, title, onPress }) {
   return (
-    <Pressable onPress={onPress} style={styles.roundButton}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      style={styles.roundButton}
+    >
       <Text style={styles.roundButtonText}>{label}</Text>
     </Pressable>
   );
@@ -36,9 +40,20 @@ function GameCard({ game, caption, onPress }) {
   );
 }
 
-function StageCard({ stage, selected, onPress }) {
+function StageCard({ stage, selected, onPress, isTablet }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.stageCard, selected && styles.stageCardActive, pressed && styles.pressed]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${stage.title}, ${stage.ageLabel}`}
+      style={({ pressed }) => [
+        styles.stageCard,
+        isTablet && styles.stageCardTablet,
+        selected && styles.stageCardActive,
+        pressed && styles.pressed
+      ]}
+    >
       <View style={styles.stageTopRow}>
         <View>
           <Text style={styles.stageTitle}>{stage.title}</Text>
@@ -61,31 +76,21 @@ function StageCard({ stage, selected, onPress }) {
 export function HomeScreen({ navigation }) {
   const { childStageId, setChildStageId } = useSettings();
   const selectedStage = childStagesById[childStageId] || null;
-  const [activeSkillId, setActiveSkillId] = React.useState(selectedStage?.featuredSkills?.[0] || '');
-
-  React.useEffect(() => {
-    if (!selectedStage) {
-      setActiveSkillId('');
-      return;
-    }
-
-    if (!selectedStage.featuredSkills.includes(activeSkillId)) {
-      setActiveSkillId(selectedStage.featuredSkills[0]);
-    }
-  }, [activeSkillId, selectedStage]);
-
   const featuredGames = selectedStage ? getFeaturedGamesForStage(selectedStage.id) : [];
-  const activeSkill = activeSkillId ? skillAreasById[activeSkillId] : null;
-  const activeGames = selectedStage && activeSkillId ? getGamesForStageAndSkill(selectedStage.id, activeSkillId) : [];
+  const primaryGame = featuredGames[0] || null;
+  const alternateGames = featuredGames.slice(1);
+
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
 
   return (
-    <Screen scroll>
+    <Screen scroll contentStyle={isTablet ? styles.tabletContent : undefined}>
       <View style={styles.header}>
         <Text style={styles.headerEyebrow}>Cheery Cubs</Text>
         <View style={styles.headerActions}>
-          <HeaderButton label={'\u{1F3C6}'} onPress={() => navigation.navigate('StickerBook')} />
-          <HeaderButton label={'\u{1F4CA}'} onPress={() => navigation.navigate('Dashboard')} />
-          <HeaderButton label={'\u2699\uFE0F'} onPress={() => navigation.navigate('Settings')} />
+          <HeaderButton title="Sticker book" label={'\u{1F3C6}'} onPress={() => navigation.navigate('StickerBook')} />
+          <HeaderButton title="Parent dashboard" label={'\u{1F4CA}'} onPress={() => navigation.navigate('Dashboard')} />
+          <HeaderButton title="Settings" label={'\u2699\uFE0F'} onPress={() => navigation.navigate('Settings')} />
         </View>
       </View>
 
@@ -93,25 +98,29 @@ export function HomeScreen({ navigation }) {
         <View style={styles.heroBadge}>
           <Text style={styles.heroBadgeText}>Made for parents</Text>
         </View>
-        <Text style={styles.brand}>Find the right game for your child in just a few taps.</Text>
-        <Text style={styles.subheading}>
-          Choose an age range, pick a learning area, and start with the core games that best fit your child&apos;s stage.
-        </Text>
-        <Pressable onPress={() => navigation.navigate('AllGames')} style={styles.browseButton}>
+        <Text style={styles.brand}>Choose a stage and start playing.</Text>
+        <Text style={styles.subheading}>We’ll recommend the strongest games for your child’s age today.</Text>
+        <Pressable
+          onPress={() => navigation.navigate('AllGames')}
+          accessibilityRole="button"
+          accessibilityLabel="Browse all games"
+          style={styles.browseButton}
+        >
           <Text style={styles.browseButtonText}>Browse all games</Text>
         </Pressable>
       </LinearGradient>
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Choose an age range</Text>
-        <Text style={styles.sectionHint}>Pick the stage that feels right today. You can change it any time.</Text>
-        <View style={styles.stageGrid}>
+        <Text style={styles.sectionHint}>Pick the stage that feels right today.</Text>
+        <View style={[styles.stageGrid, isTablet && styles.stageGridTablet]}>
           {childStages.map((stage) => (
             <StageCard
               key={stage.id}
               stage={stage}
               selected={childStageId === stage.id}
               onPress={() => setChildStageId(stage.id)}
+              isTablet={isTablet}
             />
           ))}
         </View>
@@ -119,77 +128,64 @@ export function HomeScreen({ navigation }) {
 
       {selectedStage ? (
         <>
-          <View style={styles.section}>
-            <View style={styles.sectionTitleRow}>
-              <View>
-                <Text style={styles.sectionLabel}>Recommended to start</Text>
-                <Text style={styles.sectionHint}>A few strong core picks for {selectedStage.title.toLowerCase()}.</Text>
-              </View>
-              <View style={styles.stageSummaryPill}>
-                <Text style={styles.stageSummaryText}>{selectedStage.ageLabel}</Text>
-              </View>
-            </View>
-            <View style={styles.grid}>
-              {featuredGames.map((game) => (
-                <GameCard
-                  key={game.route}
-                  game={game}
-                  caption={game.learningGoal}
-                  onPress={() => navigation.navigate(game.route)}
-                />
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Choose a learning area</Text>
-            <Text style={styles.sectionHint}>Pick what you&apos;d like your child to practice today. These are the core games we recommend first.</Text>
-            <View style={styles.skillChipRow}>
-              {selectedStage.featuredSkills.map((skillId) => {
-                const skill = skillAreasById[skillId];
-                const selected = activeSkillId === skillId;
-
-                return (
-                  <Pressable
-                    key={skillId}
-                    onPress={() => setActiveSkillId(skillId)}
-                    style={[styles.skillChip, selected && styles.skillChipActive]}
-                  >
-                    <Text style={styles.skillChipIcon}>{skill.icon}</Text>
-                    <Text style={[styles.skillChipText, selected && styles.skillChipTextActive]}>{skill.title}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          {activeSkill ? (
-            <LinearGradient colors={activeSkill.colors} style={styles.skillHeroCard}>
-              <Text style={styles.skillHeroTitle}>{activeSkill.title}</Text>
-              <Text style={styles.skillHeroBody}>{activeSkill.description}</Text>
-            </LinearGradient>
-          ) : null}
-
-          {activeGames.length > 0 ? (
+          {primaryGame ? (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>Games in this learning area</Text>
-              <Text style={styles.sectionHint}>Browse all games if you want extra activities beyond these core picks.</Text>
-              <View style={styles.grid}>
-                {activeGames.map((game) => (
-                  <GameCard key={game.route} game={game} onPress={() => navigation.navigate(game.route)} />
-                ))}
+              <View style={styles.sectionTitleRow}>
+                <View>
+                  <Text style={styles.sectionLabel}>Start here</Text>
+                  <Text style={styles.sectionHint}>A strong first pick for {selectedStage.title.toLowerCase()}.</Text>
+                </View>
+                <View style={styles.stageSummaryPill}>
+                  <Text style={styles.stageSummaryText}>{selectedStage.ageLabel}</Text>
+                </View>
               </View>
+
+              <Pressable
+                onPress={() => navigation.navigate(primaryGame.route)}
+                accessibilityRole="button"
+                accessibilityLabel={`Start ${primaryGame.title}`}
+                style={({ pressed }) => [styles.primaryCardWrap, pressed && styles.pressed]}
+              >
+                <LinearGradient colors={primaryGame.colors} style={styles.primaryCard}>
+                  <View style={styles.primaryIconWrap}>
+                    <Text style={styles.primaryIcon}>{primaryGame.icon}</Text>
+                  </View>
+                  <View style={styles.primaryCopy}>
+                    <Text style={styles.primaryEyebrow}>Recommended game</Text>
+                    <Text style={styles.primaryTitle}>{primaryGame.title}</Text>
+                    <Text style={styles.primaryBody}>{primaryGame.learningGoal}</Text>
+                  </View>
+                  <View style={styles.primaryAction}>
+                    <Text style={styles.primaryActionText}>Start</Text>
+                  </View>
+                </LinearGradient>
+              </Pressable>
+
+              {alternateGames.length > 0 ? (
+                <View style={styles.alternateGrid}>
+                  {alternateGames.map((game) => (
+                    <Pressable
+                      key={game.route}
+                      onPress={() => navigation.navigate(game.route)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Start ${game.title}`}
+                      style={({ pressed }) => [styles.alternateWrap, pressed && styles.pressed]}
+                    >
+                      <LinearGradient colors={game.colors} style={styles.alternateCard}>
+                        <Text style={styles.alternateIcon}>{game.icon}</Text>
+                        <View style={styles.alternateCopy}>
+                          <Text style={styles.alternateTitle}>{game.title}</Text>
+                          <Text style={styles.alternateBody} numberOfLines={2}>{game.learningGoal}</Text>
+                        </View>
+                      </LinearGradient>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
             </View>
           ) : null}
         </>
-      ) : (
-        <View style={styles.emptyStageCard}>
-          <Text style={styles.emptyStageTitle}>Choose an age range to see recommended games</Text>
-          <Text style={styles.emptyStageBody}>
-            You can still browse every game, but choosing a stage makes it much easier to find the best place to start.
-          </Text>
-        </View>
-      )}
+      ) : null}
     </Screen>
   );
 }
@@ -311,6 +307,10 @@ const styles = StyleSheet.create({
   stageGrid: {
     gap: 12
   },
+  stageGridTablet: {
+    flexDirection: 'row',
+    flexWrap: 'wrap'
+  },
   stageCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 28,
@@ -320,6 +320,10 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
     elevation: 2
+  },
+  stageCardTablet: {
+    flex: 1,
+    maxWidth: 400
   },
   stageCardActive: {
     borderWidth: 3,
@@ -484,5 +488,110 @@ const styles = StyleSheet.create({
   },
   pressed: {
     transform: [{ scale: 0.98 }]
+  },
+  primaryCardWrap: {
+    borderRadius: 28,
+    overflow: 'hidden',
+    marginTop: 12
+  },
+  primaryCard: {
+    padding: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    shadowColor: 'rgba(0,0,0,0.12)',
+    shadowOpacity: 1,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 4
+  },
+  primaryIconWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16
+  },
+  primaryIcon: {
+    fontSize: 28
+  },
+  primaryCopy: {
+    flex: 1
+  },
+  primaryEyebrow: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: palette.textSecondary,
+    textTransform: 'uppercase',
+    marginBottom: 4
+  },
+  primaryTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: palette.textPrimary
+  },
+  primaryBody: {
+    fontSize: 14,
+    color: palette.textSecondary,
+    lineHeight: 20
+  },
+  primaryAction: {
+    backgroundColor: palette.secondary,
+    borderRadius: 999,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    marginLeft: 12
+  },
+  primaryActionText: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    textAlign: 'center'
+  },
+  alternateGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginTop: 16
+  },
+  alternateWrap: {
+    width: '48%',
+    borderRadius: 28,
+    overflow: 'hidden'
+  },
+  alternateCard: {
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.1)',
+    borderRadius: 28,
+    backgroundColor: '#FFFFFF',
+    shadowColor: 'rgba(0,0,0,0.12)',
+    shadowOpacity: 1,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 4
+  },
+  alternateIcon: {
+    fontSize: 24,
+    marginRight: 12
+  },
+  alternateCopy: {
+    flex: 1
+  },
+  alternateTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: palette.textPrimary
+  },
+  alternateBody: {
+    fontSize: 14,
+    color: palette.textSecondary,
+    lineHeight: 20
+  },
+  tabletContent: {
+    paddingHorizontal: 16
   }
 });

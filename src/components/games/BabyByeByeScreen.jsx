@@ -21,7 +21,12 @@ export function BabyByeByeScreen({ navigation }) {
     >
       <View style={styles.stageCenter}>
         <Text style={styles.counterText}>Waves today: {waveCount}</Text>
-        <Pressable onPress={handleWave} style={({ pressed }) => [styles.friendWrap, pressed && styles.friendWrapPressed]}>
+        <Pressable
+          onPress={handleWave}
+          accessibilityRole="button"
+          accessibilityLabel={`Wave goodbye to ${friend.name}`}
+          style={({ pressed }) => [styles.friendWrap, pressed && styles.friendWrapPressed]}
+        >
           <LinearGradient colors={['#FFFFFF', '#BFDBFE']} style={styles.friendCard}>
             <Text style={styles.friendEmoji}>{friend.emoji}</Text>
             <Text style={styles.friendLabel}>Bye-bye, {friend.name}!</Text>

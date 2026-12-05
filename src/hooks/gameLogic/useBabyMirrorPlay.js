@@ -15,8 +15,9 @@ export function useBabyMirrorPlay() {
   const face = useMemo(() => faces[faceIndex % faces.length], [faceIndex]);
 
   const nextFace = () => {
-    speak(`${face.title} face.`, 'question');
-    setFaceIndex((prev) => prev + 1);
+    const nextIndex = (faceIndex + 1) % faces.length;
+    speak(`${faces[nextIndex].title} face.`, 'question');
+    setFaceIndex(nextIndex);
   };
 
   return {

@@ -27,7 +27,13 @@ export function BabyGameShell({
           <Text style={styles.promptBody}>{promptBody}</Text>
         </LinearGradient>
 
-        <Pressable onPress={onSpeak} style={styles.soundButton}>
+        <Pressable
+          onPress={onSpeak}
+          accessibilityRole="button"
+          accessibilityLabel="Read the activity prompt aloud"
+          hitSlop={8}
+          style={styles.soundButton}
+        >
           <LinearGradient colors={[palette.secondary, '#38BDF8']} style={styles.soundFill}>
             <Text style={styles.soundEmoji}>{'\u{1F50A}'}</Text>
           </LinearGradient>

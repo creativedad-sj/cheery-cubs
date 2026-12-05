@@ -20,7 +20,12 @@ export function BabyPeekabooScreen({ navigation }) {
       footerTip="Try saying “peekaboo!” before you tap, then wait for your baby to look back at the reveal."
     >
       <View style={styles.stageCenter}>
-        <Pressable onPress={handlePeek} style={({ pressed }) => [styles.friendWrap, pressed && styles.friendWrapPressed]}>
+        <Pressable
+          onPress={handlePeek}
+          accessibilityRole="button"
+          accessibilityLabel={isHidden ? 'Reveal the hidden friend' : `Hide ${friend.name}`}
+          style={({ pressed }) => [styles.friendWrap, pressed && styles.friendWrapPressed]}
+        >
           <LinearGradient colors={['#FFFFFF', '#FBCFE8']} style={styles.friendCard}>
             <Text style={styles.friendEmoji}>{isHidden ? '🫣' : friend.emoji}</Text>
             <Text style={styles.friendLabel}>{isHidden ? 'Where is your friend?' : `Hi, ${friend.name}!`}</Text>
