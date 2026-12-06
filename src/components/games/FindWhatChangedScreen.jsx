@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CelebrationCard } from '../common/CelebrationCard';
 import { FeedbackBanner } from '../common/FeedbackBanner';
@@ -8,20 +8,25 @@ import { Screen } from '../common/Screen';
 import { useFindWhatChanged } from '../../hooks/gameLogic/useFindWhatChanged';
 import { palette } from '../../theme/palette';
 
-function PictureCard({ item, onPress, disabled }) {
+function PictureCard({ item, index, onPress, disabled, isTablet }) {
   const content = (
-    <LinearGradient colors={['#FFFFFF', '#E0F2FE']} style={styles.pictureCard}>
-      <Text style={styles.pictureEmoji}>{item.emoji}</Text>
+    <LinearGradient colors={['#FFFFFF', '#E0F2FE']} style={[styles.pictureCard, isTablet && styles.pictureCardTablet]}>
+      <Text style={[styles.pictureEmoji, isTablet && styles.pictureEmojiTablet]}>{item.emoji}</Text>
       <Text style={styles.pictureLabel}>{item.name}</Text>
     </LinearGradient>
   );
 
   if (disabled) {
-    return <View style={styles.pictureWrap}>{content}</View>;
+    return <View style={[styles.pictureWrap, isTablet && styles.pictureWrapTablet]}>{content}</View>;
   }
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.pictureWrap, pressed && styles.pressed]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Picture ${index + 1}: ${item.name}`}
+      style={({ pressed }) => [styles.pictureWrap, isTablet && styles.pictureWrapTablet, pressed && styles.pressed]}
+    >
       {content}
     </Pressable>
   );
@@ -29,6 +34,8 @@ function PictureCard({ item, onPress, disabled }) {
 
 export function FindWhatChangedScreen({ navigation }) {
   const { round, score, feedback, showConfetti, previewPhase, handleChoice, speak } = useFindWhatChanged();
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
   const items = previewPhase ? round.original : round.changed;
 
   return (
@@ -56,6 +63,9 @@ export function FindWhatChangedScreen({ navigation }) {
 
         <Pressable
           onPress={() => speak(previewPhase ? 'Look carefully before one picture changes.' : 'Tap the spot that changed.', 'question')}
+          accessibilityRole="button"
+          accessibilityLabel="Read the prompt aloud"
+          hitSlop={8}
           style={styles.soundButton}
         >
           <LinearGradient colors={[palette.secondary, '#38BDF8']} style={styles.soundFill}>
@@ -69,11 +79,13 @@ export function FindWhatChangedScreen({ navigation }) {
           <Text style={styles.statusText}>{previewPhase ? 'Remember the pictures' : 'Tap the changed spot'}</Text>
         </View>
 
-        <View style={styles.grid}>
+        <View style={[styles.grid, isTablet && styles.gridTablet]}>
           {items.map((item, index) => (
             <PictureCard
               key={`${item.id}-${index}`}
               item={item}
+              index={index}
+              isTablet={isTablet}
               disabled={previewPhase}
               onPress={() => handleChoice(index)}
             />
@@ -171,8 +183,16 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     gap: 12
   },
+  gridTablet: {
+    maxWidth: 720,
+    alignSelf: 'center',
+    width: '100%'
+  },
   pictureWrap: {
     width: '46%'
+  },
+  pictureWrapTablet: {
+    width: '22%'
   },
   pictureCard: {
     minHeight: 122,
@@ -182,8 +202,14 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 8
   },
+  pictureCardTablet: {
+    minHeight: 150
+  },
   pictureEmoji: {
     fontSize: 48
+  },
+  pictureEmojiTablet: {
+    fontSize: 58
   },
   pictureLabel: {
     marginTop: 8,

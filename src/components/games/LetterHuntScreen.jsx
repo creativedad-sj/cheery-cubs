@@ -35,6 +35,9 @@ function LetterBubble({ item, index, onPress, highlighted, compact }) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={item.collected ? `Collected letter ${item.letter}` : `Letter ${item.letter}`}
+      accessibilityState={{ disabled: item.collected, selected: item.collected }}
       style={({ pressed }) => [
         styles.bubble,
         compact && styles.bubbleCompact,
@@ -79,7 +82,7 @@ export function LetterHuntScreen({ navigation }) {
           <Text style={styles.promptBody}>{mixCase ? `${targetVariants.join(' / ')} are hiding in the garden.` : 'The matching letters are hiding in the garden.'}</Text>
         </LinearGradient>
 
-        <Pressable onPress={() => speak(`Find all ${targetLetter}s`, 'question')} style={styles.soundButton}>
+        <Pressable onPress={() => speak(`Find all ${targetLetter}s`, 'question')} accessibilityRole="button" accessibilityLabel="Read the letter clue aloud" style={styles.soundButton}>
           <LinearGradient colors={[palette.secondary, '#38BDF8']} style={styles.soundFill}>
             <Text style={styles.soundEmoji}>{'\u{1F50A}'}</Text>
           </LinearGradient>

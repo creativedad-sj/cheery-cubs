@@ -21,7 +21,7 @@ function StoryCard({ item, muted, onPress }) {
   }
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.storyWrap, pressed && styles.storyPressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Place ${item?.label || 'story card'} next`} style={({ pressed }) => [styles.storyWrap, pressed && styles.storyPressed]}>
       {content}
     </Pressable>
   );
@@ -50,7 +50,7 @@ export function StorySequenceScreen({ navigation }) {
           <Text style={styles.promptBody}>Tap what happens first, then next, then last.</Text>
         </LinearGradient>
 
-        <Pressable onPress={() => speak(`Put the ${round.title.toLowerCase()} in order.`, 'question')} style={styles.soundButton}>
+        <Pressable onPress={() => speak(`Put the ${round.title.toLowerCase()} in order.`, 'question')} accessibilityRole="button" accessibilityLabel="Read the story sequence clue aloud" style={styles.soundButton}>
           <LinearGradient colors={[palette.secondary, '#38BDF8']} style={styles.soundFill}>
             <Text style={styles.soundEmoji}>🔊</Text>
           </LinearGradient>

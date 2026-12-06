@@ -6,14 +6,8 @@ import { useSpeech } from '../useSpeech';
 import { useVibration } from '../useVibration';
 
 const visualSearchPools = [
-  {
-    id: 'animals',
-    items: animals.slice(0, 10)
-  },
-  {
-    id: 'vehicles',
-    items: vehicles.slice(0, 8)
-  }
+  { id: 'animals', items: animals.slice(0, 10) },
+  { id: 'vehicles', items: vehicles.slice(0, 8) }
 ];
 
 const difficultyConfig = {
@@ -29,11 +23,7 @@ function buildRound(difficulty) {
   const distractors = shuffle(pool.items.filter((item) => item.id !== target.id)).slice(0, config.cells - 1);
   const cells = shuffle([target, ...distractors]);
 
-  return {
-    target,
-    cells,
-    columns: config.columns
-  };
+  return { target, cells, columns: config.columns };
 }
 
 export function useVisualSearch() {
@@ -46,6 +36,7 @@ export function useVisualSearch() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
   const previousTargetIdRef = useRef('');
   const difficulty = getDifficulty('visual-search');
 
@@ -56,10 +47,11 @@ export function useVisualSearch() {
     }
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  useEffect(() => () => clearTimer(), [clearTimer]);
 
   const nextRound = useCallback(() => {
     clearTimer();
+    answerLockedRef.current = false;
     let next = buildRound(difficulty);
     let attempts = 0;
 
@@ -80,7 +72,12 @@ export function useVisualSearch() {
   }, [nextRound]);
 
   const handleChoice = useCallback(async (item) => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     if (item.id === round.target.id) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       const nextStats = getProjectedStats('visual-search', true);
 
@@ -98,6 +95,7 @@ export function useVisualSearch() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     setFeedback({ show: true, type: 'error', message: phrase });
     recordAttempt('visual-search', false);
@@ -107,6 +105,8 @@ export function useVisualSearch() {
     clearTimer();
     timeoutRef.current = setTimeout(() => {
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 900);
   }, [checkAndAwardStickers, clearTimer, getProjectedStats, nextRound, recordAttempt, round.target.name, round.target.id, speak, vibrate]);
 

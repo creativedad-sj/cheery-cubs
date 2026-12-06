@@ -15,13 +15,20 @@ function randomInRange(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function buildRound(difficulty) {
+function buildRound(difficulty, previousRound) {
   const config = roundConfig[difficulty] || roundConfig[1];
   const count = randomInRange(config.min, config.max);
   const theme = countingObjects[Math.floor(Math.random() * countingObjects.length)];
   const distractors = shuffle(Array.from({ length: 9 }, (_, index) => index + 1).filter((value) => value !== count)).slice(0, config.options - 1);
 
-  return { count, theme, options: shuffle([count, ...distractors]) };
+  const round = { count, theme, options: shuffle([count, ...distractors]) };
+
+  // Prevent repeating the same count-object combination
+  if (previousRound && round.count === previousRound.count && round.theme.id === previousRound.theme.id) {
+    return buildRound(difficulty, previousRound);
+  }
+
+  return round;
 }
 
 export function useNumberMatch() {
@@ -35,6 +42,7 @@ export function useNumberMatch() {
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
   const answerLockedRef = useRef(false);
+  const previousRoundRef = useRef('');
   const difficulty = getDifficulty('number-match');
 
   const clearTimer = useCallback(() => {
@@ -49,7 +57,18 @@ export function useNumberMatch() {
   const nextRound = useCallback(() => {
     clearTimer();
     answerLockedRef.current = false;
-    const next = buildRound(difficulty);
+    let next = buildRound(difficulty);
+    let attempts = 0;
+
+    while (
+      attempts < 6 &&
+      `${next.count}-${next.theme.name}` === previousRoundRef.current
+    ) {
+      next = buildRound(difficulty);
+      attempts += 1;
+    }
+
+    previousRoundRef.current = `${next.count}-${next.theme.name}`;
     setRound(next);
     setFeedback({ show: false, type: '', message: '' });
     setShowConfetti(false);

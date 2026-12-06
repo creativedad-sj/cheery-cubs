@@ -20,6 +20,7 @@ export function useColorMatch() {
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
   const answerLockedRef = useRef(false);
+  const previousColorRef = useRef('');
 
   const difficulty = getDifficulty('color-match');
   const optionCount = useMemo(() => (difficulty === 1 ? 2 : difficulty === 2 ? 4 : 6), [difficulty]);
@@ -44,7 +45,15 @@ export function useColorMatch() {
   const nextRound = useCallback(() => {
     clearRoundTimer();
     answerLockedRef.current = false;
-    const color = allColors[Math.floor(Math.random() * allColors.length)];
+    let color = allColors[Math.floor(Math.random() * allColors.length)];
+    let attempts = 0;
+
+    while (attempts < 6 && color === previousColorRef.current) {
+      color = allColors[Math.floor(Math.random() * allColors.length)];
+      attempts += 1;
+    }
+
+    previousColorRef.current = color;
     const colorPool = colorItems.filter((item) => item.color === color);
     const correctItem = colorPool[Math.floor(Math.random() * colorPool.length)];
     const wrongItems = shuffle(colorItems.filter((item) => item.color !== color)).slice(0, optionCountRef.current - 1);

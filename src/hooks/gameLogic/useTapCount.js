@@ -17,6 +17,7 @@ export function useTapCount() {
   const completeTimerRef = useRef(null);
   const roundTimerRef = useRef(null);
   const roundLockedRef = useRef(false);
+  const previousRoundRef = useRef('');
 
   const difficulty = getDifficulty('tap-count');
   const maxCount = difficulty === 1 ? 5 : difficulty === 2 ? 8 : 10;
@@ -43,7 +44,18 @@ export function useTapCount() {
     clearTimers();
     roundLockedRef.current = false;
     const count = Math.floor(Math.random() * maxCount) + 1;
-    const obj = countingObjects[Math.floor(Math.random() * countingObjects.length)];
+    let obj = countingObjects[Math.floor(Math.random() * countingObjects.length)];
+    let attempts = 0;
+
+    while (
+      attempts < 6 &&
+      `${count}-${obj.name}` === previousRoundRef.current
+    ) {
+      obj = countingObjects[Math.floor(Math.random() * countingObjects.length)];
+      attempts += 1;
+    }
+
+    previousRoundRef.current = `${count}-${obj.name}`;
 
     setTargetCount(count);
     setTappedCount(0);

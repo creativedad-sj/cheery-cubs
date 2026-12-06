@@ -20,6 +20,7 @@ export function useCategoryGame(categoryItems, gameId, categoryName) {
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
   const answerLockedRef = useRef(false);
+  const previousTargetIdRef = useRef('');
 
   const difficulty = getDifficulty(gameId);
   const optionCount = useMemo(() => (difficulty === 1 ? 2 : difficulty === 2 ? 4 : 6), [difficulty]);
@@ -45,8 +46,19 @@ export function useCategoryGame(categoryItems, gameId, categoryName) {
     clearRoundTimer();
     answerLockedRef.current = false;
     const count = optionCountRef.current;
-    const randomIndex = Math.floor(Math.random() * categoryItems.length);
+    let randomIndex = Math.floor(Math.random() * categoryItems.length);
+    let attempts = 0;
+
+    while (
+      attempts < 6 &&
+      categoryItems[randomIndex]?.id === previousTargetIdRef.current
+    ) {
+      randomIndex = Math.floor(Math.random() * categoryItems.length);
+      attempts += 1;
+    }
+
     const newItem = categoryItems[randomIndex];
+    previousTargetIdRef.current = newItem.id;
     const otherItems = categoryItems.filter((item) => item.id !== newItem.id);
     const options = shuffle([newItem, ...shuffle(otherItems).slice(0, count - 1)]);
 

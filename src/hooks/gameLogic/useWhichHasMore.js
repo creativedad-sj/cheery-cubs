@@ -56,6 +56,7 @@ export function useWhichHasMore() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const previousRoundRef = useRef('');
   const difficulty = getDifficulty('which-has-more');
 
   const clearTimer = useCallback(() => {
@@ -69,7 +70,18 @@ export function useWhichHasMore() {
 
   const nextRound = useCallback(() => {
     clearTimer();
-    const next = buildRound(difficulty);
+    let next = buildRound(difficulty);
+    let attempts = 0;
+
+    while (
+      attempts < 6 &&
+      `${next.theme.name}-${next.promptType}` === previousRoundRef.current
+    ) {
+      next = buildRound(difficulty);
+      attempts += 1;
+    }
+
+    previousRoundRef.current = `${next.theme.name}-${next.promptType}`;
     setRound(next);
     setFeedback({ show: false, type: '', message: '' });
     setShowConfetti(false);

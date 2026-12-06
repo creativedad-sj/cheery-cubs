@@ -17,7 +17,6 @@ export function BabyPatACakeScreen({ navigation }) {
       promptBody="Tap the big hands while you say the rhyme out loud with your baby."
       onSpeak={() => speak('Pat-a-cake, pat-a-cake, baker’s man.', 'question')}
       stageColors={['#FFF7ED', '#FFEDD5']}
-      footerTip="Keep the rhythm slow and playful so your baby can watch, clap, or reach toward your hands."
     >
       <View style={styles.stageCenter}>
         <View style={styles.stepCard}>

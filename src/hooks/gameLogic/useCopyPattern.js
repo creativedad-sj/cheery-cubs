@@ -30,6 +30,7 @@ export function useCopyPattern() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timersRef = useRef([]);
+  const answerLockedRef = useRef(false);
   const difficulty = getDifficulty('copy-pattern');
 
   const clearTimers = useCallback(() => {
@@ -37,7 +38,7 @@ export function useCopyPattern() {
     timersRef.current = [];
   }, []);
 
-  useEffect(() => clearTimers, [clearTimers]);
+  useEffect(() => () => clearTimers(), [clearTimers]);
 
   const schedule = useCallback((fn, delay) => {
     const timer = setTimeout(fn, delay);
@@ -46,6 +47,7 @@ export function useCopyPattern() {
 
   const playPreview = useCallback((nextSequence) => {
     clearTimers();
+    answerLockedRef.current = false;
     setPreviewPhase(true);
     setPlayerIndex(0);
     setActivePadId(null);
@@ -75,7 +77,7 @@ export function useCopyPattern() {
   }, [nextRound]);
 
   const handlePadPress = useCallback(async (padId) => {
-    if (previewPhase) {
+    if (previewPhase || answerLockedRef.current) {
       return;
     }
 
@@ -88,6 +90,7 @@ export function useCopyPattern() {
       setPlayerIndex(nextIndex);
 
       if (nextIndex === sequence.length) {
+        answerLockedRef.current = true;
         const phrase = getRandomPhrase(correctPhrases);
         const nextStats = getProjectedStats('copy-pattern', true);
 
@@ -107,6 +110,7 @@ export function useCopyPattern() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     setFeedback({ show: true, type: 'error', message: phrase });
     recordAttempt('copy-pattern', false);

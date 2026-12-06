@@ -13,6 +13,8 @@ function ChoiceCard({ item, compact, highlighted, onPress }) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Choose ${item.name}`}
       style={({ pressed }) => [
         styles.choiceCard,
         compact && styles.choiceCardCompact,
@@ -54,7 +56,7 @@ export function ShadowMatchScreen({ navigation }) {
           <Text style={styles.promptBody}>Look at the dark shape, then tap the picture with the same outline.</Text>
         </LinearGradient>
 
-        <Pressable onPress={() => speak(`Match the shadow from ${themeName}`, 'question')} style={styles.soundButton}>
+        <Pressable onPress={() => speak(`Match the shadow from ${themeName}`, 'question')} accessibilityRole="button" accessibilityLabel="Read the shadow clue aloud" style={styles.soundButton}>
           <LinearGradient colors={[palette.secondary, '#38BDF8']} style={styles.soundFill}>
             <Text style={styles.soundEmoji}>🔊</Text>
           </LinearGradient>

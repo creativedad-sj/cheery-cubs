@@ -17,7 +17,6 @@ export function BabyPeekabooScreen({ navigation }) {
       promptBody="Tap the blanket to hide and reveal a friendly face with your baby."
       onSpeak={() => speak('Peekaboo! Where did the friend go?', 'question')}
       stageColors={['#FDF2F8', '#FCE7F3']}
-      footerTip="Try saying “peekaboo!” before you tap, then wait for your baby to look back at the reveal."
     >
       <View style={styles.stageCenter}>
         <Pressable

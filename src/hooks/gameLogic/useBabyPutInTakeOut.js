@@ -1,20 +1,29 @@
 import { useMemo, useState } from 'react';
 import { useSpeech } from '../useSpeech';
 
-const toys = ['🧸', '⚽', '🦆', '🚗'];
+const toySets = [
+  ['🧸', '⚽', '🦆', '🚗'],
+  ['🎈', '🧱', '🐶', '✈️'],
+  ['🐰', '🪁', '🐸', '🚂'],
+  ['🐢', '⭐', '🦁', '🛶'],
+  ['🍎', '🍌', '🍓', '🥕'],
+  ['🎵', '🎨', '📚', '🧩']
+];
 
 export function useBabyPutInTakeOut() {
   const speak = useSpeech();
+  const [setIndex, setSetIndex] = useState(() => Math.floor(Math.random() * toySets.length));
+  const toys = toySets[setIndex];
   const [inBasketIds, setInBasketIds] = useState([]);
 
   const items = useMemo(
     () =>
       toys.map((emoji, index) => ({
-        id: `toy-${index}`,
+        id: `toy-${setIndex}-${index}`,
         emoji,
-        inBasket: inBasketIds.includes(`toy-${index}`)
+        inBasket: inBasketIds.includes(`toy-${setIndex}-${index}`)
       })),
-    [inBasketIds]
+    [inBasketIds, setIndex, toys]
   );
 
   const handleToyPress = (itemId) => {
@@ -26,8 +35,16 @@ export function useBabyPutInTakeOut() {
   };
 
   const resetBasket = () => {
+    let nextSetIndex = Math.floor(Math.random() * toySets.length);
+    if (toySets.length > 1) {
+      while (nextSetIndex === setIndex) {
+        nextSetIndex = Math.floor(Math.random() * toySets.length);
+      }
+    }
+
+    setSetIndex(nextSetIndex);
     setInBasketIds([]);
-    speak('Take them out and play again.', 'effect');
+    speak('New toys! Take them out and play again.', 'effect');
   };
 
   return {

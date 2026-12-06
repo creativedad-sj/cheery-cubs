@@ -5,16 +5,24 @@ const toys = [
   { id: 'bear', name: 'Bear', emoji: '🧸' },
   { id: 'ball', name: 'Ball', emoji: '⚽' },
   { id: 'duck', name: 'Duck', emoji: '🦆' },
-  { id: 'car', name: 'Car', emoji: '🚗' }
+  { id: 'car', name: 'Car', emoji: '🚗' },
+  { id: 'balloon', name: 'Balloon', emoji: '🎈' },
+  { id: 'blocks', name: 'Blocks', emoji: '🧱' },
+  { id: 'puppy', name: 'Puppy', emoji: '🐶' },
+  { id: 'plane', name: 'Plane', emoji: '✈️' }
 ];
 
 function nextRound(previousIndex = -1) {
-  const toyIndex = (previousIndex + 1) % toys.length;
-  const hiddenIndex = Math.floor(Math.random() * 3);
+  let toyIndex = Math.floor(Math.random() * toys.length);
+  if (toys.length > 1) {
+    while (toyIndex === previousIndex) {
+      toyIndex = Math.floor(Math.random() * toys.length);
+    }
+  }
 
   return {
     toy: toys[toyIndex],
-    hiddenIndex,
+    hiddenIndex: Math.floor(Math.random() * 3),
     revealedIndex: null
   };
 }

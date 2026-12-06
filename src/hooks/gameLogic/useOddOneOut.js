@@ -18,6 +18,7 @@ export function useOddOneOut() {
   const [shakeId, setShakeId] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
 
   const difficulty = getDifficulty('odd-one-out');
   const sameCount = useMemo(() => (difficulty === 1 ? 2 : difficulty === 2 ? 2 : 3), [difficulty]);
@@ -38,16 +39,18 @@ export function useOddOneOut() {
     sameCountRef.current = sameCount;
   }, [sameCount]);
 
-  const clearRoundTimer = () => {
+  const clearRoundTimer = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-  };
+  }, []);
 
-  useEffect(() => clearRoundTimer, []);
+  useEffect(() => () => clearRoundTimer(), [clearRoundTimer]);
 
   const nextRound = useCallback(() => {
+    clearRoundTimer();
+    answerLockedRef.current = false;
     const [catA, catB] = shuffle(oddOneOutCategories).slice(0, 2);
     const regularItems = shuffle(catA.items).slice(0, sameCountRef.current).map((item, index) => ({
       ...item,
@@ -64,18 +67,24 @@ export function useOddOneOut() {
     setOptions(shuffle([...regularItems, oddItem]));
     setFeedback({ show: false, type: '', message: '' });
     setShakeId(null);
+    setShowConfetti(false);
 
     if (questionModesRef.current.includes('sound')) {
       speakRef.current('Which one is different');
     }
-  }, []);
+  }, [clearRoundTimer]);
 
   useEffect(() => {
     nextRound();
   }, [nextRound]);
 
   const handleItemClick = useCallback(async (item) => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     if (item._isOdd) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       setScore((prev) => prev + 1);
       setShowConfetti(true);
@@ -92,6 +101,7 @@ export function useOddOneOut() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     await vibrate();
     setShakeId(item._uniqueId);
@@ -102,8 +112,10 @@ export function useOddOneOut() {
     timeoutRef.current = setTimeout(() => {
       setShakeId(null);
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 800);
-  }, [checkAndAwardStickers, getProjectedStats, nextRound, recordAttempt, speak, vibrate]);
+  }, [checkAndAwardStickers, clearRoundTimer, getProjectedStats, nextRound, recordAttempt, speak, vibrate]);
 
   return {
     options,

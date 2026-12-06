@@ -8,10 +8,14 @@ import { useVibration } from '../useVibration';
 const sortableShapes = [
   { id: 'circle', name: 'Circle', emoji: '●', color: '#F87171', bucket: 'round' },
   { id: 'oval', name: 'Oval', emoji: '⬭', color: '#818CF8', bucket: 'round' },
+  { id: 'crescent', name: 'Crescent', emoji: '◖', color: '#FACC15', bucket: 'round' },
   { id: 'square', name: 'Square', emoji: '■', color: '#60A5FA', bucket: 'corners' },
   { id: 'rectangle', name: 'Rectangle', emoji: '▬', color: '#FBBF24', bucket: 'corners' },
   { id: 'triangle', name: 'Triangle', emoji: '▲', color: '#34D399', bucket: 'corners' },
-  { id: 'diamond', name: 'Diamond', emoji: '♦', color: '#FB923C', bucket: 'corners' }
+  { id: 'diamond', name: 'Diamond', emoji: '♦', color: '#FB923C', bucket: 'corners' },
+  { id: 'pentagon', name: 'Pentagon', emoji: '⬟', color: '#14B8A6', bucket: 'corners' },
+  { id: 'hexagon', name: 'Hexagon', emoji: '⬢', color: '#EC4899', bucket: 'corners' },
+  { id: 'cross', name: 'Cross', emoji: '✚', color: '#8B5CF6', bucket: 'corners' }
 ];
 
 const roundLengths = {
@@ -31,6 +35,7 @@ export function useShapeSortYard() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const previousFirstShapeRef = useRef('');
   const difficulty = getDifficulty('shape-sort-yard');
 
   const clearTimer = useCallback(() => {
@@ -45,7 +50,16 @@ export function useShapeSortYard() {
   const nextRound = useCallback(() => {
     clearTimer();
     const nextLength = roundLengths[difficulty] || roundLengths[1];
-    const nextQueue = shuffle([...sortableShapes]).slice(0, nextLength);
+    let nextQueue = shuffle([...sortableShapes]).slice(0, nextLength);
+
+    if (
+      nextQueue.length > 1 &&
+      nextQueue[0].id === previousFirstShapeRef.current
+    ) {
+      nextQueue = shuffle([...sortableShapes]).slice(0, nextLength);
+    }
+
+    previousFirstShapeRef.current = nextQueue[0]?.id || '';
 
     setQueue(nextQueue);
     setCurrentIndex(0);

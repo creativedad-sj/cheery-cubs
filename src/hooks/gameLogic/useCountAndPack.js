@@ -29,6 +29,7 @@ export function useCountAndPack() {
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
   const answerLockedRef = useRef(false);
+  const previousRoundRef = useRef('');
   const difficulty = getDifficulty('count-and-pack');
   const selectedCountRef = useRef(0);
   const targetCountRef = useRef(0);
@@ -50,13 +51,32 @@ export function useCountAndPack() {
     answerLockedRef.current = false;
 
     const config = roundConfig[difficulty] || roundConfig[1];
-    const nextTheme = countingObjects[Math.floor(Math.random() * countingObjects.length)];
-    const nextTarget = randomInRange(config.targetRange[0], config.targetRange[1]);
+    let nextTheme = countingObjects[Math.floor(Math.random() * countingObjects.length)];
+    let nextTarget = randomInRange(config.targetRange[0], config.targetRange[1]);
+    let attempts = 0;
+
+    while (
+      attempts < 6 &&
+      `${nextTarget}-${nextTheme.name}` === previousRoundRef.current
+    ) {
+      nextTheme = countingObjects[Math.floor(Math.random() * countingObjects.length)];
+      nextTarget = randomInRange(config.targetRange[0], config.targetRange[1]);
+      attempts += 1;
+    }
+
+    previousRoundRef.current = `${nextTarget}-${nextTheme.name}`;
+
     const totalItems = nextTarget + config.extras;
     const nextItems = shuffle(Array.from({ length: totalItems }, (_, index) => ({
       id: `${nextTheme.name}-${index}`,
       selected: false
     })));
+
+    const roundKey = `${nextTheme.name}-${nextTarget}`;
+
+    if (previousRoundRef.current === roundKey) {
+      return nextRound();
+    }
 
     setTheme(nextTheme);
     setTargetCount(nextTarget);
@@ -67,6 +87,8 @@ export function useCountAndPack() {
     setFeedback({ show: false, type: '', message: '' });
     setShowConfetti(false);
     speak(`Pack ${nextTarget} ${nextTheme.name}. Tap them, then tap pack it.`, 'question');
+
+    previousRoundRef.current = roundKey;
   }, [clearTimer, difficulty, speak]);
 
   useEffect(() => {

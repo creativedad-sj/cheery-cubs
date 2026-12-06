@@ -13,11 +13,16 @@ export function GameOptionCard({
   emojiSize = 54,
   compact = false,
   extraCompact = false,
-  style
+  style,
+  disabled = false
 }) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={item.name ? `Choose ${item.name}` : 'Choose this answer'}
+      accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.card,
         compact && styles.cardCompact,

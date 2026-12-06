@@ -5,7 +5,12 @@ import { correctPhrases, getRandomPhrase, wrongPhrases } from '../../utils/const
 import { useSpeech } from '../useSpeech';
 import { useVibration } from '../useVibration';
 
-const hidingSpots = ['\u{1F6AA}', '\u{1F9FA}', '\u{1F4E6}', '\u{1F9FA}'];
+const hidingSpots = [
+  { id: 'door', name: 'door', emoji: '\u{1F6AA}' },
+  { id: 'basket', name: 'basket', emoji: '\u{1F9FA}' },
+  { id: 'box', name: 'box', emoji: '\u{1F4E6}' },
+  { id: 'cabinet', name: 'cabinet', emoji: '\u{1F6C1}' }
+];
 const hidingFriends = [
   { id: 'bunny', name: 'bunny', emoji: '\u{1F430}' },
   { id: 'teddy', name: 'teddy', emoji: '\u{1F9F8}' },
@@ -35,6 +40,7 @@ export function useHideAndRemember() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
   const difficulty = getDifficulty('hide-and-remember');
 
   const clearTimer = useCallback(() => {
@@ -44,10 +50,11 @@ export function useHideAndRemember() {
     }
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  useEffect(() => () => clearTimer(), [clearTimer]);
 
   const nextRound = useCallback(() => {
     clearTimer();
+    answerLockedRef.current = false;
     const next = buildRound(difficulty);
     setRound(next);
     setPreviewPhase(true);
@@ -58,6 +65,7 @@ export function useHideAndRemember() {
     timeoutRef.current = setTimeout(() => {
       setPreviewPhase(false);
       speak(`Where is the ${next.friend.name}?`, 'question');
+      timeoutRef.current = null;
     }, difficulty === 1 ? 1700 : 1400);
   }, [clearTimer, difficulty, speak]);
 
@@ -66,11 +74,12 @@ export function useHideAndRemember() {
   }, [nextRound]);
 
   const handleSpotPress = useCallback(async (index) => {
-    if (previewPhase) {
+    if (previewPhase || answerLockedRef.current) {
       return;
     }
 
     if (index === round.targetIndex) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       const nextStats = getProjectedStats('hide-and-remember', true);
 
@@ -88,6 +97,7 @@ export function useHideAndRemember() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     setFeedback({ show: true, type: 'error', message: phrase });
     recordAttempt('hide-and-remember', false);
@@ -97,6 +107,8 @@ export function useHideAndRemember() {
     clearTimer();
     timeoutRef.current = setTimeout(() => {
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 900);
   }, [checkAndAwardStickers, clearTimer, getProjectedStats, nextRound, previewPhase, recordAttempt, round.friend.name, round.targetIndex, speak, vibrate]);
 

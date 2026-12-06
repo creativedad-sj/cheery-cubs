@@ -17,7 +17,6 @@ export function BabyByeByeScreen({ navigation }) {
       promptBody="Tap the friend and say “bye-bye” together while your baby watches or waves."
       onSpeak={() => speak('Bye-bye!', 'question')}
       stageColors={['#EFF6FF', '#DBEAFE']}
-      footerTip="Pause after each wave so your baby has time to imitate the movement or sound."
     >
       <View style={styles.stageCenter}>
         <Text style={styles.counterText}>Waves today: {waveCount}</Text>

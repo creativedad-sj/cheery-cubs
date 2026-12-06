@@ -20,6 +20,7 @@ export function useShadowMatch() {
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
   const previousThemeRef = useRef('');
+  const answerLockedRef = useRef(false);
 
   const difficulty = getDifficulty('shadow-match');
   const optionCount = difficulty === 1 ? 3 : 4;
@@ -60,6 +61,8 @@ export function useShadowMatch() {
     setShowConfetti(false);
 
     speakRef.current(`Find the picture that matches the shadow. ${theme.name}.`, 'question');
+
+    answerLockedRef.current = false;
   }, [clearRoundTimer, optionCount]);
 
   useEffect(() => {
@@ -67,7 +70,13 @@ export function useShadowMatch() {
   }, [nextRound]);
 
   const handleOptionPress = useCallback(async (item) => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     if (item.id === targetItem?.id) {
+      answerLockedRef.current = true;
+
       const phrase = getRandomPhrase(correctPhrases);
       const nextStats = getProjectedStats('shadow-match', true);
 
@@ -86,6 +95,7 @@ export function useShadowMatch() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     setShakeId(item.id);
     setFeedback({ show: true, type: 'error', message: phrase });
@@ -97,6 +107,8 @@ export function useShadowMatch() {
     timeoutRef.current = setTimeout(() => {
       setShakeId(null);
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 850);
   }, [checkAndAwardStickers, clearRoundTimer, getProjectedStats, nextRound, recordAttempt, speak, targetItem?.id, vibrate]);
 

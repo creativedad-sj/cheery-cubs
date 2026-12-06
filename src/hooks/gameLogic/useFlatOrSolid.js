@@ -10,10 +10,14 @@ const objectPool = [
   { id: 'plate', name: 'Plate', emoji: '🍽️', bucket: 'flat' },
   { id: 'sign', name: 'Sign', emoji: '🪧', bucket: 'flat' },
   { id: 'pizza', name: 'Pizza', emoji: '🍕', bucket: 'flat' },
+  { id: 'paper', name: 'Paper', emoji: '📄', bucket: 'flat' },
+  { id: 'leaf', name: 'Leaf', emoji: '🍃', bucket: 'flat' },
   { id: 'ball', name: 'Ball', emoji: '⚽', bucket: 'solid' },
   { id: 'can', name: 'Can', emoji: '🥫', bucket: 'solid' },
   { id: 'box', name: 'Box', emoji: '📦', bucket: 'solid' },
-  { id: 'party-hat', name: 'Party Hat', emoji: '🥳', bucket: 'solid' }
+  { id: 'party-hat', name: 'Party Hat', emoji: '🥳', bucket: 'solid' },
+  { id: 'apple', name: 'Apple', emoji: '🍎', bucket: 'solid' },
+  { id: 'cup', name: 'Cup', emoji: '🥤', bucket: 'solid' }
 ];
 
 const roundLengths = { 1: 4, 2: 5, 3: 6 };
@@ -29,6 +33,7 @@ export function useFlatOrSolid() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const previousFirstItemRef = useRef('');
   const difficulty = getDifficulty('flat-or-solid');
 
   const clearTimer = useCallback(() => {
@@ -43,7 +48,16 @@ export function useFlatOrSolid() {
   const nextRound = useCallback(() => {
     clearTimer();
     const nextLength = roundLengths[difficulty] || roundLengths[1];
-    const nextQueue = shuffle([...objectPool]).slice(0, nextLength);
+    let nextQueue = shuffle([...objectPool]).slice(0, nextLength);
+
+    if (
+      nextQueue.length > 1 &&
+      nextQueue[0].id === previousFirstItemRef.current
+    ) {
+      nextQueue = shuffle([...objectPool]).slice(0, nextLength);
+    }
+
+    previousFirstItemRef.current = nextQueue[0]?.id || '';
 
     setQueue(nextQueue);
     setCurrentIndex(0);

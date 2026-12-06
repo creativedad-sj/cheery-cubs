@@ -34,6 +34,7 @@ export function useFindWhatChanged() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [previewPhase, setPreviewPhase] = useState(true);
   const timeoutRef = useRef(null);
+  const answerLockedRef = useRef(false);
   const difficulty = getDifficulty('find-what-changed');
 
   const clearTimer = useCallback(() => {
@@ -43,10 +44,11 @@ export function useFindWhatChanged() {
     }
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  useEffect(() => () => clearTimer(), [clearTimer]);
 
   const nextRound = useCallback(() => {
     clearTimer();
+    answerLockedRef.current = false;
     const next = buildRound(difficulty);
     setRound(next);
     setPreviewPhase(true);
@@ -57,6 +59,7 @@ export function useFindWhatChanged() {
     timeoutRef.current = setTimeout(() => {
       setPreviewPhase(false);
       speak('Which picture changed?', 'question');
+      timeoutRef.current = null;
     }, difficulty === 1 ? 1700 : 1400);
   }, [clearTimer, difficulty, speak]);
 
@@ -65,11 +68,12 @@ export function useFindWhatChanged() {
   }, [nextRound]);
 
   const handleChoice = useCallback(async (index) => {
-    if (previewPhase) {
+    if (previewPhase || answerLockedRef.current) {
       return;
     }
 
     if (index === round.changedIndex) {
+      answerLockedRef.current = true;
       const phrase = getRandomPhrase(correctPhrases);
       const nextStats = getProjectedStats('find-what-changed', true);
 
@@ -87,6 +91,7 @@ export function useFindWhatChanged() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     setFeedback({ show: true, type: 'error', message: phrase });
     recordAttempt('find-what-changed', false);
@@ -96,6 +101,8 @@ export function useFindWhatChanged() {
     clearTimer();
     timeoutRef.current = setTimeout(() => {
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 900);
   }, [checkAndAwardStickers, clearTimer, getProjectedStats, nextRound, previewPhase, recordAttempt, round.changedIndex, round.replacement.name, speak, vibrate]);
 

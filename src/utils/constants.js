@@ -53,7 +53,11 @@ export const shapes = [
   { id: 'star', name: 'Star', emoji: '\u2605', color: '#A78BFA' },
   { id: 'heart', name: 'Heart', emoji: '\u2665', color: '#F472B6' },
   { id: 'oval', name: 'Oval', emoji: '\u2B2D', color: '#818CF8' },
-  { id: 'diamond', name: 'Diamond', emoji: '\u2666', color: '#FB923C' }
+  { id: 'diamond', name: 'Diamond', emoji: '\u2666', color: '#FB923C' },
+  { id: 'crescent', name: 'Crescent', emoji: '\u25D0', color: '#FACC15' },
+  { id: 'pentagon', name: 'Pentagon', emoji: '\u2B1F', color: '#14B8A6' },
+  { id: 'hexagon', name: 'Hexagon', emoji: '\u2B22', color: '#EC4899' },
+  { id: 'cross', name: 'Cross', emoji: '\u271A', color: '#8B5CF6' }
 ];
 
 export const emotions = [
@@ -97,7 +101,11 @@ export const vehicles = [
   { id: 'boat', name: 'Boat', emoji: '\u26F5' },
   { id: 'bicycle', name: 'Bicycle', emoji: '\u{1F6B2}' },
   { id: 'truck', name: 'Truck', emoji: '\u{1F69A}' },
-  { id: 'helicopter', name: 'Helicopter', emoji: '\u{1F681}' }
+  { id: 'helicopter', name: 'Helicopter', emoji: '\u{1F681}' },
+  { id: 'ambulance', name: 'Ambulance', emoji: '\u{1F691}' },
+  { id: 'firetruck', name: 'Fire Truck', emoji: '\u{1F692}' },
+  { id: 'police-car', name: 'Police Car', emoji: '\u{1F693}' },
+  { id: 'tractor', name: 'Tractor', emoji: '\u{1F69C}' }
 ];
 
 export const landmarks = [
@@ -119,7 +127,11 @@ export const bodyParts = [
   { id: 'hand', name: 'Hand', emoji: '\u270B' },
   { id: 'foot', name: 'Foot', emoji: '\u{1F9B6}' },
   { id: 'tooth', name: 'Tooth', emoji: '\u{1F9B7}' },
-  { id: 'tongue', name: 'Tongue', emoji: '\u{1F445}' }
+  { id: 'tongue', name: 'Tongue', emoji: '\u{1F445}' },
+  { id: 'hair', name: 'Hair', emoji: '\u{1F9B5}' },
+  { id: 'arm', name: 'Arm', emoji: '\u{1F4AA}' },
+  { id: 'knee', name: 'Knee', emoji: '\u{1F9B5}' },
+  { id: 'belly', name: 'Belly', emoji: '\u{1FAC5}' }
 ];
 
 export const foods = [
@@ -130,7 +142,11 @@ export const foods = [
   { id: 'bread', name: 'Bread', emoji: '\u{1F35E}' },
   { id: 'cheese', name: 'Cheese', emoji: '\u{1F9C0}' },
   { id: 'egg', name: 'Egg', emoji: '\u{1F95A}' },
-  { id: 'strawberry', name: 'Strawberry', emoji: '\u{1F353}' }
+  { id: 'strawberry', name: 'Strawberry', emoji: '\u{1F353}' },
+  { id: 'orange', name: 'Orange', emoji: '\u{1F34A}' },
+  { id: 'watermelon', name: 'Watermelon', emoji: '\u{1F349}' },
+  { id: 'milk', name: 'Milk', emoji: '\u{1F95B}' },
+  { id: 'corn', name: 'Corn', emoji: '\u{1F33D}' }
 ];
 
 export const homeHelpers = [
@@ -152,7 +168,11 @@ export const clothes = [
   { id: 'shoe', name: 'Shoe', emoji: '\u{1F45F}' },
   { id: 'sock', name: 'Sock', emoji: '\u{1F9E6}' },
   { id: 'glove', name: 'Glove', emoji: '\u{1F9E4}' },
-  { id: 'scarf', name: 'Scarf', emoji: '\u{1F9E3}' }
+  { id: 'scarf', name: 'Scarf', emoji: '\u{1F9E3}' },
+  { id: 'coat', name: 'Coat', emoji: '\u{1F9E5}' },
+  { id: 'boots', name: 'Boots', emoji: '\u{1F462}' },
+  { id: 'shorts', name: 'Shorts', emoji: '\u{1FA73}' },
+  { id: 'pajamas', name: 'Pajamas', emoji: '\u{1F3FD}\u200D\u{1FA74}' }
 ];
 
 export const weatherItems = [
@@ -198,7 +218,12 @@ export const countingObjects = [
   { emoji: '\u{1F436}', name: 'dogs' },
   { emoji: '\u{1F98B}', name: 'butterflies' },
   { emoji: '\u{1F31F}', name: 'stars' },
-  { emoji: '\u{1F388}', name: 'balloons' }
+  { emoji: '\u{1F388}', name: 'balloons' },
+  { emoji: '\u{1F9F8}', name: 'teddy bears' },
+  { emoji: '\u{1F438}', name: 'frogs' },
+  { emoji: '\u{1F41F}', name: 'fish' },
+  { emoji: '\u{1F40C}', name: 'snails' },
+  { emoji: '\u{1F33C}', name: 'flowers' }
 ];
 
 export const colorItems = [
@@ -317,7 +342,20 @@ export const shadowMatchThemes = [
       { id: 'star', name: 'Star', icon: 'star', color: '#EAB308' },
       { id: 'moon', name: 'Moon', icon: 'moon-waning-crescent', color: '#475569' },
       { id: 'cloud', name: 'Cloud', icon: 'cloud', color: '#0EA5E9' },
-      { id: 'weather-windy', name: 'Wind', icon: 'weather-windy', color: '#14B8A6' }
+      { id: 'weather-windy', name: 'Wind', icon: 'weather-windy', color: '#14B8A6' },
+      { id: 'sun', name: 'Sun', icon: 'weather-sunny', color: '#F59E0B' },
+      { id: 'rainbow', name: 'Rainbow', icon: 'looks', color: '#EC4899' }
+    ]
+  },
+  {
+    id: 'farm-icons',
+    name: 'Farm Icons',
+    items: [
+      { id: 'cow', name: 'Cow', icon: 'cow', color: '#475569' },
+      { id: 'pig', name: 'Pig', icon: 'pig', color: '#EC4899' },
+      { id: 'horse', name: 'Horse', icon: 'horse', color: '#92400E' },
+      { id: 'chicken', name: 'Chicken', icon: 'chicken', color: '#EA580C' },
+      { id: 'sheep', name: 'Sheep', icon: 'sheep', color: '#64748B' }
     ]
   }
 ];
@@ -1124,7 +1162,7 @@ export const gameCatalog = [
   },
   {
     id: 'pattern-builder',
-    route: 'PatternBuilder',
+    route: 'PatternTrain',
     title: 'Pattern Train',
     icon: '\u{1F9E9}',
     colors: ['#FB7185', '#F97316'],

@@ -55,6 +55,46 @@ const soundFamilies = [
       { word: 'Sun', emoji: '☀️' },
       { word: 'Moon', emoji: '🌙' }
     ]
+  },
+  {
+    sound: 'F',
+    phrase: 'fff',
+    correct: { word: 'Fish', emoji: '🐟' },
+    distractors: [
+      { word: 'Apple', emoji: '🍎' },
+      { word: 'Tree', emoji: '🌳' },
+      { word: 'Moon', emoji: '🌙' }
+    ]
+  },
+  {
+    sound: 'D',
+    phrase: 'duh',
+    correct: { word: 'Dog', emoji: '🐶' },
+    distractors: [
+      { word: 'Ball', emoji: '⚽' },
+      { word: 'Sun', emoji: '☀️' },
+      { word: 'Bee', emoji: '🐝' }
+    ]
+  },
+  {
+    sound: 'P',
+    phrase: 'puh',
+    correct: { word: 'Pizza', emoji: '🍕' },
+    distractors: [
+      { word: 'Tree', emoji: '🌳' },
+      { word: 'Moon', emoji: '🌙' },
+      { word: 'Fish', emoji: '🐟' }
+    ]
+  },
+  {
+    sound: 'H',
+    phrase: 'huh',
+    correct: { word: 'Hat', emoji: '🎩' },
+    distractors: [
+      { word: 'Ball', emoji: '⚽' },
+      { word: 'Car', emoji: '🚗' },
+      { word: 'Bee', emoji: '🐝' }
+    ]
   }
 ];
 
@@ -70,6 +110,7 @@ export function useBeginningSounds() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const previousSoundRef = useRef('');
   const difficulty = getDifficulty('beginning-sounds');
 
   const clearTimer = useCallback(() => {
@@ -83,7 +124,15 @@ export function useBeginningSounds() {
 
   const nextRound = useCallback(() => {
     clearTimer();
-    const family = soundFamilies[Math.floor(Math.random() * soundFamilies.length)];
+    let family = soundFamilies[Math.floor(Math.random() * soundFamilies.length)];
+    let attempts = 0;
+
+    while (attempts < 6 && family.sound === previousSoundRef.current) {
+      family = soundFamilies[Math.floor(Math.random() * soundFamilies.length)];
+      attempts += 1;
+    }
+
+    previousSoundRef.current = family.sound;
     const totalOptions = optionCounts[difficulty] || optionCounts[1];
     const options = shuffle([
       { ...family.correct, isCorrect: true },

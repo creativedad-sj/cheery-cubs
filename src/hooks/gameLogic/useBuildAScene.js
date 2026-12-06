@@ -35,6 +35,36 @@ const scenes = [
       { id: 'star', name: 'Star', emoji: '\u2B50', slot: 'stars' },
       { id: 'house', name: 'House', emoji: '\u{1F3E0}', slot: 'ground' }
     ]
+  },
+  {
+    id: 'beach',
+    title: 'Beach Scene',
+    prompt: 'Build the sunny beach.',
+    items: [
+      { id: 'sun', name: 'Sun', emoji: '☀️', slot: 'sky' },
+      { id: 'boat', name: 'Boat', emoji: '⛵', slot: 'water' },
+      { id: 'shell', name: 'Shell', emoji: '🐚', slot: 'ground' }
+    ]
+  },
+  {
+    id: 'playground',
+    title: 'Playground Scene',
+    prompt: 'Build the happy playground.',
+    items: [
+      { id: 'sun', name: 'Sun', emoji: '☀️', slot: 'sky' },
+      { id: 'slide', name: 'Slide', emoji: '🛝', slot: 'garden' },
+      { id: 'ball', name: 'Ball', emoji: '⚽', slot: 'ground' }
+    ]
+  },
+  {
+    id: 'farm',
+    title: 'Farm Scene',
+    prompt: 'Build the busy farm.',
+    items: [
+      { id: 'barn', name: 'Barn', emoji: '🏚️', slot: 'ground' },
+      { id: 'cow', name: 'Cow', emoji: '🐄', slot: 'garden' },
+      { id: 'sun', name: 'Sun', emoji: '☀️', slot: 'sky' }
+    ]
   }
 ];
 

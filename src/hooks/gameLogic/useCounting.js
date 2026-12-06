@@ -20,6 +20,7 @@ export function useCounting() {
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
   const answerLockedRef = useRef(false);
+  const previousRoundRef = useRef('');
 
   const difficulty = getDifficulty('counting');
   const maxCount = useMemo(() => (difficulty === 1 ? 5 : difficulty === 2 ? 8 : 10), [difficulty]);
@@ -44,8 +45,14 @@ export function useCounting() {
   const nextRound = useCallback(() => {
     clearRoundTimer();
     answerLockedRef.current = false;
-    const newCount = Math.floor(Math.random() * maxCountRef.current) + 1;
-    const newObject = countingObjects[Math.floor(Math.random() * countingObjects.length)];
+    let newCount, newObject;
+
+    do {
+      newCount = Math.floor(Math.random() * maxCountRef.current) + 1;
+      newObject = countingObjects[Math.floor(Math.random() * countingObjects.length)];
+    } while (`${newCount}-${newObject.name}` === previousRoundRef.current);
+
+    previousRoundRef.current = `${newCount}-${newObject.name}`;
 
     setCount(newCount);
     setObject(newObject);

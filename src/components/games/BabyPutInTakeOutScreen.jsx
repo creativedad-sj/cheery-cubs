@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BabyGameShell } from '../common/BabyGameShell';
 import { useBabyPutInTakeOut } from '../../hooks/gameLogic/useBabyPutInTakeOut';
@@ -7,6 +7,8 @@ import { palette } from '../../theme/palette';
 
 export function BabyPutInTakeOutScreen({ navigation }) {
   const { items, basketCount, allInBasket, handleToyPress, resetBasket, speak } = useBabyPutInTakeOut();
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
 
   return (
     <BabyGameShell
@@ -17,22 +19,28 @@ export function BabyPutInTakeOutScreen({ navigation }) {
       promptBody="Tap toys to put them in the basket, then take them back out and do it again."
       onSpeak={() => speak('Put the toy in the basket.', 'question')}
       stageColors={['#FEFCE8', '#FEF3C7']}
-      footerTip="Let your baby watch each toy go in, then point and name it as you take it out again."
     >
-      <View style={styles.stageCenter}>
+      <View style={[styles.stageCenter, isTablet && styles.stageCenterTablet]}>
         <View style={styles.basketCard}>
           <Text style={styles.basketEmoji}>🧺</Text>
-          <Text style={styles.basketText}>{basketCount} in the basket</Text>
+          <View>
+            <Text style={styles.basketLabel}>Basket</Text>
+            <Text style={styles.basketText}>{basketCount} in the basket</Text>
+          </View>
         </View>
 
-        <View style={styles.toyRow}>
+        <View style={[styles.toyRow, isTablet && styles.toyRowTablet]}>
           {items.map((item) => (
             <Pressable
               key={item.id}
               onPress={() => handleToyPress(item.id)}
               accessibilityRole="button"
               accessibilityLabel={item.inBasket ? 'Take this toy out of the basket' : 'Put this toy in the basket'}
-              style={({ pressed }) => [styles.toyWrap, pressed && styles.toyWrapPressed]}
+              style={({ pressed }) => [
+                styles.toyWrap,
+                isTablet && styles.toyWrapTablet,
+                pressed && styles.toyWrapPressed
+              ]}
             >
               <LinearGradient colors={item.inBasket ? ['#BBF7D0', '#86EFAC'] : ['#FFFFFF', '#FDE68A']} style={styles.toyCard}>
                 <Text style={styles.toyEmoji}>{item.emoji}</Text>
@@ -61,35 +69,59 @@ export function BabyPutInTakeOutScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   stageCenter: {
-    flex: 1
+    flex: 1,
+    minHeight: 260
+  },
+  stageCenterTablet: {
+    maxWidth: 760,
+    alignSelf: 'center',
+    width: '100%'
   },
   basketCard: {
+    height: 74,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
     backgroundColor: 'rgba(255,255,255,0.88)',
     borderRadius: 28,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginBottom: 12
+    marginBottom: 10
   },
   basketEmoji: {
-    fontSize: 48
+    fontSize: 44
+  },
+  basketLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: palette.textSecondary,
+    textTransform: 'uppercase'
   },
   basketText: {
-    marginTop: 6,
-    fontSize: 20,
+    marginTop: 2,
+    fontSize: 19,
     fontWeight: '900',
     color: palette.textPrimary
   },
   toyRow: {
     flex: 1,
+    minHeight: 150,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
     justifyContent: 'center',
-    alignContent: 'center'
+    alignContent: 'stretch'
+  },
+  toyRowTablet: {
+    flexWrap: 'nowrap'
   },
   toyWrap: {
     width: '47%',
-    aspectRatio: 1
+    height: '48%'
+  },
+  toyWrapTablet: {
+    flex: 1,
+    width: '23%',
+    height: '100%'
   },
   toyWrapPressed: {
     transform: [{ scale: 0.98 }]
@@ -104,18 +136,20 @@ const styles = StyleSheet.create({
     fontSize: 48
   },
   toyLabel: {
-    marginTop: 8,
-    fontSize: 18,
+    marginTop: 6,
+    fontSize: 17,
     fontWeight: '900',
     color: palette.textPrimary
   },
   resetWrap: {
-    marginTop: 12
+    height: 52,
+    marginTop: 10
   },
   resetCard: {
+    flex: 1,
     borderRadius: 24,
-    paddingVertical: 16,
-    alignItems: 'center'
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   resetText: {
     fontSize: 18,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CelebrationCard } from '../common/CelebrationCard';
 import { FeedbackBanner } from '../common/FeedbackBanner';
@@ -8,11 +8,18 @@ import { Screen } from '../common/Screen';
 import { patternPads, useCopyPattern } from '../../hooks/gameLogic/useCopyPattern';
 import { palette } from '../../theme/palette';
 
-function PatternPad({ pad, active, onPress, disabled }) {
+function PatternPad({ pad, active, onPress, disabled, isTablet }) {
   return (
-    <Pressable onPress={disabled ? undefined : onPress} style={({ pressed }) => [styles.padWrap, !disabled && pressed && styles.pressed]}>
-      <LinearGradient colors={active ? pad.colors : ['#FFFFFF', '#F8FAFC']} style={[styles.padCard, active && styles.padCardActive]}>
-        <Text style={styles.padEmoji}>{pad.emoji}</Text>
+    <Pressable
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={pad.label}
+      accessibilityState={{ disabled, selected: active }}
+      style={({ pressed }) => [styles.padWrap, isTablet && styles.padWrapTablet, !disabled && pressed && styles.pressed]}
+    >
+      <LinearGradient colors={active ? pad.colors : ['#FFFFFF', '#F8FAFC']} style={[styles.padCard, isTablet && styles.padCardTablet, active && styles.padCardActive]}>
+        <Text style={[styles.padEmoji, isTablet && styles.padEmojiTablet]}>{pad.emoji}</Text>
         <Text style={styles.padLabel}>{pad.label}</Text>
       </LinearGradient>
     </Pressable>
@@ -21,6 +28,8 @@ function PatternPad({ pad, active, onPress, disabled }) {
 
 export function CopyPatternScreen({ navigation }) {
   const { sequence, playerIndex, activePadId, previewPhase, score, feedback, showConfetti, handlePadPress } = useCopyPattern();
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
 
   return (
     <Screen>
@@ -58,13 +67,14 @@ export function CopyPatternScreen({ navigation }) {
           ))}
         </View>
 
-        <View style={styles.padGrid}>
+        <View style={[styles.padGrid, isTablet && styles.padGridTablet]}>
           {patternPads.map((pad) => (
             <PatternPad
               key={pad.id}
               pad={pad}
               active={activePadId === pad.id}
               disabled={previewPhase}
+              isTablet={isTablet}
               onPress={() => handlePadPress(pad.id)}
             />
           ))}
@@ -143,8 +153,16 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     gap: 12
   },
+  padGridTablet: {
+    maxWidth: 680,
+    alignSelf: 'center',
+    width: '100%'
+  },
   padWrap: {
     width: '46%'
+  },
+  padWrapTablet: {
+    width: '23%'
   },
   padCard: {
     minHeight: 132,
@@ -152,12 +170,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
+  padCardTablet: {
+    minHeight: 150
+  },
   padCardActive: {
     borderWidth: 4,
     borderColor: '#7C3AED'
   },
   padEmoji: {
     fontSize: 44
+  },
+  padEmojiTablet: {
+    fontSize: 52
   },
   padLabel: {
     marginTop: 8,

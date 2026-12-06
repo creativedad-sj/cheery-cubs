@@ -118,6 +118,7 @@ export function useLetterHunt() {
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
   const previousFamilyIdRef = useRef('');
+  const answerLockedRef = useRef(false);
   const difficulty = getDifficulty('letter-hunt');
   const speakRef = useRef(speak);
   const targetCountRef = useRef(0);
@@ -174,9 +175,11 @@ export function useLetterHunt() {
   }, [nextRound]);
 
   const handleOptionPress = useCallback(async (item) => {
-    if (item.collected) {
+    if (item.collected || answerLockedRef.current) {
       return;
     }
+
+    answerLockedRef.current = true;
 
     if (item.isTarget) {
       const nextCollected = collectedCount + 1;
@@ -201,6 +204,7 @@ export function useLetterHunt() {
       } else {
         speak(`Nice. ${targetCountRef.current - nextCollected} more.`, 'effect');
       }
+      answerLockedRef.current = false;
       return;
     }
 
@@ -215,6 +219,7 @@ export function useLetterHunt() {
     timeoutRef.current = setTimeout(() => {
       setShakeId(null);
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
     }, 850);
   }, [checkAndAwardStickers, clearRoundTimer, collectedCount, getProjectedStats, nextRound, recordAttempt, speak, vibrate]);
 

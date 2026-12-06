@@ -17,7 +17,6 @@ export function BabyMirrorPlayScreen({ navigation }) {
       promptBody="Tap the mirror to change the face, then make the same face with your baby."
       onSpeak={() => speak('Look in the mirror together.', 'question')}
       stageColors={['#EEF2FF', '#DDD6FE']}
-      footerTip="Hold your own face close, copy the expression slowly, and give your baby time to watch or imitate."
     >
       <View style={styles.stageCenter}>
         <Pressable

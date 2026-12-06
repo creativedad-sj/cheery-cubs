@@ -10,15 +10,40 @@ const letterPairs = [
   { upper: 'B', lower: 'b' },
   { upper: 'C', lower: 'c' },
   { upper: 'D', lower: 'd' },
+  { upper: 'E', lower: 'e' },
+  { upper: 'F', lower: 'f' },
+  { upper: 'G', lower: 'g' },
+  { upper: 'H', lower: 'h' },
+  { upper: 'I', lower: 'i' },
+  { upper: 'J', lower: 'j' },
+  { upper: 'K', lower: 'k' },
+  { upper: 'L', lower: 'l' },
   { upper: 'M', lower: 'm' },
+  { upper: 'N', lower: 'n' },
+  { upper: 'O', lower: 'o' },
+  { upper: 'P', lower: 'p' },
+  { upper: 'R', lower: 'r' },
   { upper: 'S', lower: 's' },
-  { upper: 'T', lower: 't' }
+  { upper: 'T', lower: 't' },
+  { upper: 'U', lower: 'u' },
+  { upper: 'V', lower: 'v' },
+  { upper: 'W', lower: 'w' },
+  { upper: 'X', lower: 'x' },
+  { upper: 'Y', lower: 'y' },
+  { upper: 'Z', lower: 'z' }
 ];
 
 const optionCounts = { 1: 3, 2: 4, 3: 4 };
 
-function buildRound(difficulty) {
-  const pair = letterPairs[Math.floor(Math.random() * letterPairs.length)];
+function buildRound(difficulty, previousUpper) {
+  let pair = letterPairs[Math.floor(Math.random() * letterPairs.length)];
+  let attempts = 0;
+
+  while (attempts < 6 && pair.upper === previousUpper) {
+    pair = letterPairs[Math.floor(Math.random() * letterPairs.length)];
+    attempts += 1;
+  }
+
   const showUpper = Math.random() > 0.5;
   const target = showUpper ? pair.upper : pair.lower;
   const answer = showUpper ? pair.lower : pair.upper;
@@ -32,6 +57,7 @@ function buildRound(difficulty) {
     target,
     answer,
     prompt: showUpper ? 'lowercase' : 'uppercase',
+    pairUpper: pair.upper,
     options: shuffle([answer, ...distractors])
   };
 }
@@ -41,11 +67,12 @@ export function useUpperLowerMatch() {
   const { checkAndAwardStickers } = useStickers();
   const speak = useSpeech();
   const vibrate = useVibration();
-  const [round, setRound] = useState(() => buildRound(1));
+  const [round, setRound] = useState(() => buildRound(1, ''));
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const previousPairRef = useRef(null);
   const difficulty = getDifficulty('upper-lower-match');
 
   const clearTimer = useCallback(() => {
@@ -59,7 +86,8 @@ export function useUpperLowerMatch() {
 
   const nextRound = useCallback(() => {
     clearTimer();
-    const next = buildRound(difficulty);
+    const next = buildRound(difficulty, previousPairRef.current);
+    previousPairRef.current = next.pairUpper;
     setRound(next);
     setFeedback({ show: false, type: '', message: '' });
     setShowConfetti(false);

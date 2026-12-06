@@ -35,7 +35,6 @@ export function BabyFindToyScreen({ navigation }) {
       promptBody="Tap a basket together and see if the hidden toy is underneath."
       onSpeak={() => speak(`Where is the ${toy.name}?`, 'question')}
       stageColors={['#F5F3FF', '#EDE9FE']}
-      footerTip="Point to one basket and ask your baby to look for the toy before you tap."
     >
       <View style={styles.stageCenter}>
         <View style={styles.toyPromptCard}>

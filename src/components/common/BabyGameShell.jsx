@@ -13,7 +13,6 @@ export function BabyGameShell({
   promptBody,
   onSpeak,
   stageColors,
-  footerTip,
   children
 }) {
   return (
@@ -45,9 +44,6 @@ export function BabyGameShell({
           <Text style={styles.coPlayText}>Parent + baby co-play</Text>
         </View>
         <View style={styles.stageContent}>{children}</View>
-        <View style={styles.footerHint}>
-          <Text style={styles.footerHintText}>{footerTip}</Text>
-        </View>
       </LinearGradient>
     </Screen>
   );
@@ -134,19 +130,5 @@ const styles = StyleSheet.create({
   stageContent: {
     flex: 1,
     marginTop: 12
-  },
-  footerHint: {
-    marginTop: 12,
-    backgroundColor: 'rgba(255,255,255,0.84)',
-    borderRadius: 22,
-    paddingHorizontal: 14,
-    paddingVertical: 10
-  },
-  footerHintText: {
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '700',
-    color: palette.textSecondary,
-    textAlign: 'center'
   }
 });

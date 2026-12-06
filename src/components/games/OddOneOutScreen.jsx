@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { CelebrationCard } from '../common/CelebrationCard';
 import { FeedbackBanner } from '../common/FeedbackBanner';
 import { GameHeader } from '../common/GameHeader';
@@ -13,11 +13,13 @@ import { useOddOneOut } from '../../hooks/gameLogic/useOddOneOut';
 export function OddOneOutScreen({ navigation }) {
   const { options, score, feedback, shakeId, showConfetti, handleItemClick, speak, optionCount } = useOddOneOut();
   const { questionModes } = useSettings();
+  const { width } = useWindowDimensions();
   const showImage = questionModes.includes('image');
   const showText = questionModes.includes('text');
   const showSound = questionModes.includes('sound');
   const compactBoard = optionCount >= 4;
   const extraCompactBoard = optionCount >= 6;
+  const isTablet = width >= 768;
   const optionEmojiSize = extraCompactBoard ? 32 : compactBoard ? 40 : showText && !showImage ? 34 : 50;
 
   return (
@@ -45,7 +47,7 @@ export function OddOneOutScreen({ navigation }) {
         modeHint={showText ? 'Think and choose' : 'Spot the odd one'}
       />
 
-      <View style={[styles.grid, compactBoard && styles.gridCompact, extraCompactBoard && styles.gridExtraCompact]}>
+      <View style={[styles.grid, compactBoard && styles.gridCompact, extraCompactBoard && styles.gridExtraCompact, isTablet && styles.gridTablet]}>
         {options.map((item) => (
           <GameOptionCard
             key={item._uniqueId}
@@ -99,5 +101,10 @@ const styles = StyleSheet.create({
   },
   gridExtraCompact: {
     gap: 8
+  },
+  gridTablet: {
+    maxWidth: 760,
+    alignSelf: 'center',
+    width: '100%'
   }
 });

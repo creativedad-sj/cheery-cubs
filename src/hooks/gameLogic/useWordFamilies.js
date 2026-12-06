@@ -45,6 +45,46 @@ const familyRounds = [
       { word: 'bee', emoji: '🐝' },
       { word: 'frog', emoji: '🐸' }
     ]
+  },
+  {
+    family: 'un',
+    clue: { word: 'sun', emoji: '☀️' },
+    correct: { word: 'run', emoji: '🏃' },
+    distractors: [
+      { word: 'cat', emoji: '🐱' },
+      { word: 'tree', emoji: '🌳' },
+      { word: 'bee', emoji: '🐝' }
+    ]
+  },
+  {
+    family: 'an',
+    clue: { word: 'can', emoji: '🥫' },
+    correct: { word: 'man', emoji: '👨' },
+    distractors: [
+      { word: 'dog', emoji: '🐶' },
+      { word: 'sun', emoji: '☀️' },
+      { word: 'hat', emoji: '🎩' }
+    ]
+  },
+  {
+    family: 'it',
+    clue: { word: 'sit', emoji: '🪑' },
+    correct: { word: 'kit', emoji: '🧰' },
+    distractors: [
+      { word: 'car', emoji: '🚗' },
+      { word: 'cake', emoji: '🍰' },
+      { word: 'bee', emoji: '🐝' }
+    ]
+  },
+  {
+    family: 'op',
+    clue: { word: 'hop', emoji: '🐇' },
+    correct: { word: 'top', emoji: '🎯' },
+    distractors: [
+      { word: 'sun', emoji: '☀️' },
+      { word: 'dog', emoji: '🐶' },
+      { word: 'hat', emoji: '🎩' }
+    ]
   }
 ];
 
@@ -58,6 +98,7 @@ export function useWordFamilies() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const previousFamilyRef = useRef('');
 
   const clearTimer = useCallback(() => {
     if (timeoutRef.current) {
@@ -70,7 +111,16 @@ export function useWordFamilies() {
 
   const nextRound = useCallback(() => {
     clearTimer();
-    const family = familyRounds[Math.floor(Math.random() * familyRounds.length)];
+    let family = familyRounds[Math.floor(Math.random() * familyRounds.length)];
+    let attempts = 0;
+
+    while (attempts < 6 && family.family === previousFamilyRef.current) {
+      family = familyRounds[Math.floor(Math.random() * familyRounds.length)];
+      attempts += 1;
+    }
+
+    previousFamilyRef.current = family.family;
+
     const options = shuffle([
       { ...family.correct, isCorrect: true },
       ...family.distractors.slice(0, 2).map((item) => ({ ...item, isCorrect: false }))

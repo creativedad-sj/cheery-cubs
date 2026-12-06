@@ -29,14 +29,14 @@ export function useMemory() {
     speakRef.current = speak;
   }, [speak]);
 
-  const clearTimer = () => {
+  const clearTimer = useCallback(() => {
     if (resetTimerRef.current) {
       clearTimeout(resetTimerRef.current);
       resetTimerRef.current = null;
     }
-  };
+  }, []);
 
-  useEffect(() => clearTimer, []);
+  useEffect(() => () => clearTimer(), [clearTimer]);
 
   const initGame = useCallback(() => {
     clearTimer();
@@ -59,18 +59,16 @@ export function useMemory() {
     resetTimerRef.current = setTimeout(() => {
       setCards((prev) => prev.map((card) => ({ ...card, faceUp: false })));
       setPreviewPhase(false);
+      resetTimerRef.current = null;
     }, pairCount <= 3 ? 1800 : 2400);
-  }, [pairCount]);
+  }, [clearTimer, pairCount]);
 
   useEffect(() => {
     initGame();
   }, [initGame]);
 
   const handleCardClick = useCallback((index) => {
-    if (lockRef.current) {
-      return;
-    }
-    if (previewPhase) {
+    if (lockRef.current || previewPhase) {
       return;
     }
 
@@ -111,6 +109,7 @@ export function useMemory() {
       clearTimer();
       resetTimerRef.current = setTimeout(() => {
         setFeedback({ show: false, type: '', message: '' });
+        resetTimerRef.current = null;
       }, 900);
 
       if (nextMatched === totalPairs) {
@@ -131,6 +130,7 @@ export function useMemory() {
       return;
     }
 
+    recordAttempt('memory-game', false);
     clearTimer();
     resetTimerRef.current = setTimeout(() => {
       const updated = [...nextCards];
@@ -139,8 +139,9 @@ export function useMemory() {
       setCards(updated);
       setFlipped([]);
       lockRef.current = false;
+      resetTimerRef.current = null;
     }, 900);
-  }, [cards, checkAndAwardStickers, flipped, getProjectedStats, initGame, matchedPairs, previewPhase, recordAttempt, totalPairs]);
+  }, [cards, checkAndAwardStickers, clearTimer, flipped, getProjectedStats, initGame, matchedPairs, previewPhase, recordAttempt, totalPairs]);
 
   return {
     cards,

@@ -30,6 +30,7 @@ export function useSameOrDifferent() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const previousPairRef = useRef('');
 
   const clearTimer = useCallback(() => {
     if (timeoutRef.current) {
@@ -42,7 +43,19 @@ export function useSameOrDifferent() {
 
   const nextRound = useCallback(() => {
     clearTimer();
-    const next = buildRound();
+    let next = buildRound();
+    let attempts = 0;
+
+    while (
+      attempts < 6 &&
+      `${next.left.id}-${next.right.id}-${next.answer}` === previousPairRef.current
+    ) {
+      next = buildRound();
+      attempts += 1;
+    }
+
+    previousPairRef.current = `${next.left.id}-${next.right.id}-${next.answer}`;
+
     setRound(next);
     setFeedback({ show: false, type: '', message: '' });
     setShowConfetti(false);

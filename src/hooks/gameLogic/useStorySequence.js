@@ -37,6 +37,22 @@ const sequenceRounds = [
       { id: 'moon', label: 'Moon', emoji: '🌙' },
       { id: 'sleep', label: 'Sleep', emoji: '😴' }
     ]
+  },
+  {
+    title: 'Bread story',
+    steps: [
+      { id: 'seed', label: 'Seed', emoji: '🌾' },
+      { id: 'flour', label: 'Flour', emoji: '🥣' },
+      { id: 'bread', label: 'Bread', emoji: '🍞' }
+    ]
+  },
+  {
+    title: 'Butterfly story',
+    steps: [
+      { id: 'egg', label: 'Egg', emoji: '🥚' },
+      { id: 'caterpillar', label: 'Caterpillar', emoji: '🐛' },
+      { id: 'butterfly', label: 'Butterfly', emoji: '🦋' }
+    ]
   }
 ];
 
@@ -52,6 +68,8 @@ export function useStorySequence() {
   const [feedback, setFeedback] = useState({ show: false, type: '', message: '' });
   const [showConfetti, setShowConfetti] = useState(false);
   const timeoutRef = useRef(null);
+  const previousStoryRef = useRef('');
+  const answerLockedRef = useRef(false);
 
   const clearTimer = useCallback(() => {
     if (timeoutRef.current) {
@@ -64,7 +82,16 @@ export function useStorySequence() {
 
   const nextRound = useCallback(() => {
     clearTimer();
-    const next = sequenceRounds[Math.floor(Math.random() * sequenceRounds.length)];
+    answerLockedRef.current = false;
+    let availableStories = sequenceRounds;
+
+    if (previousStoryRef.current) {
+      availableStories = sequenceRounds.filter((story) => story.title !== previousStoryRef.current);
+    }
+
+    const next = availableStories[Math.floor(Math.random() * availableStories.length)];
+    previousStoryRef.current = next.title;
+
     setRound(next);
     setOptions(shuffle([...next.steps]));
     setPlaced([]);
@@ -78,6 +105,10 @@ export function useStorySequence() {
   }, [nextRound]);
 
   const handleOptionPress = useCallback(async (item) => {
+    if (answerLockedRef.current) {
+      return;
+    }
+
     const nextIndex = placed.length;
     const expected = round.steps[nextIndex];
 
@@ -107,6 +138,7 @@ export function useStorySequence() {
       return;
     }
 
+    answerLockedRef.current = true;
     const phrase = getRandomPhrase(wrongPhrases);
     setFeedback({ show: true, type: 'error', message: phrase });
     recordAttempt('story-sequence', false);
@@ -116,6 +148,8 @@ export function useStorySequence() {
     clearTimer();
     timeoutRef.current = setTimeout(() => {
       setFeedback({ show: false, type: '', message: '' });
+      answerLockedRef.current = false;
+      timeoutRef.current = null;
     }, 900);
   }, [checkAndAwardStickers, clearTimer, getProjectedStats, nextRound, placed, recordAttempt, round.steps, speak, vibrate]);
 

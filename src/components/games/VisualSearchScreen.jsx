@@ -8,15 +8,18 @@ import { Screen } from '../common/Screen';
 import { useVisualSearch } from '../../hooks/gameLogic/useVisualSearch';
 import { palette } from '../../theme/palette';
 
-function SearchTile({ item, compact, columns, onPress }) {
-  const tileWidth = columns >= 4 ? '22%' : '30%';
+function SearchTile({ item, index, compact, columns, onPress, isTablet }) {
+  const tileWidth = isTablet ? '23%' : columns >= 4 ? '22%' : '30%';
 
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Picture ${index + 1}: ${item.name}`}
+      hitSlop={4}
       style={({ pressed }) => [styles.tileWrap, { width: tileWidth }, compact && styles.tileWrapCompact, pressed && styles.pressed]}
     >
-      <LinearGradient colors={['#FFFFFF', '#EFF6FF']} style={styles.tileCard}>
+      <LinearGradient colors={['#FFFFFF', '#EFF6FF']} style={[styles.tileCard, isTablet && styles.tileCardTablet]}>
         <Text style={[styles.tileEmoji, compact && styles.tileEmojiCompact]}>{item.emoji}</Text>
         <Text style={styles.tileLabel}>{item.name}</Text>
       </LinearGradient>
@@ -26,7 +29,8 @@ function SearchTile({ item, compact, columns, onPress }) {
 
 export function VisualSearchScreen({ navigation }) {
   const { round, score, feedback, showConfetti, handleChoice, speak } = useVisualSearch();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  const isTablet = width >= 768;
   const compact = round.cells.length > 9 || height < 760;
 
   return (
@@ -48,7 +52,13 @@ export function VisualSearchScreen({ navigation }) {
           <Text style={styles.promptBody}>Look across the whole picture wall and tap the one that matches.</Text>
         </LinearGradient>
 
-        <Pressable onPress={() => speak(`Find the ${round.target.name}`, 'question')} style={styles.soundButton}>
+        <Pressable
+          onPress={() => speak(`Find the ${round.target.name}`, 'question')}
+          accessibilityRole="button"
+          accessibilityLabel="Read the target aloud"
+          hitSlop={8}
+          style={styles.soundButton}
+        >
           <LinearGradient colors={['#6366F1', '#38BDF8']} style={styles.soundFill}>
             <Text style={styles.soundEmoji}>{'\u{1F50A}'}</Text>
           </LinearGradient>
@@ -61,9 +71,17 @@ export function VisualSearchScreen({ navigation }) {
           <Text style={styles.targetText}>Tap this one</Text>
         </View>
 
-        <View style={[styles.grid, compact && styles.gridCompact]}>
+        <View style={[styles.grid, compact && styles.gridCompact, isTablet && styles.gridTablet]}>
           {round.cells.map((item, index) => (
-            <SearchTile key={`${item.id}-${index}`} item={item} compact={compact} columns={round.columns} onPress={() => handleChoice(item)} />
+            <SearchTile
+              key={`${item.id}-${index}`}
+              item={item}
+              index={index}
+              compact={compact}
+              columns={round.columns}
+              isTablet={isTablet}
+              onPress={() => handleChoice(item)}
+            />
           ))}
         </View>
       </LinearGradient>
@@ -168,6 +186,11 @@ const styles = StyleSheet.create({
   gridCompact: {
     gap: 8
   },
+  gridTablet: {
+    maxWidth: 760,
+    alignSelf: 'center',
+    width: '100%'
+  },
   tileWrap: {
     minWidth: 72
   },
@@ -181,6 +204,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
     paddingVertical: 10
+  },
+  tileCardTablet: {
+    minHeight: 132
   },
   tileEmoji: {
     fontSize: 34

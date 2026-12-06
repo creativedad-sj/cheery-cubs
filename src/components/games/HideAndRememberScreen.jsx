@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CelebrationCard } from '../common/CelebrationCard';
 import { FeedbackBanner } from '../common/FeedbackBanner';
@@ -8,19 +8,25 @@ import { Screen } from '../common/Screen';
 import { useHideAndRemember } from '../../hooks/gameLogic/useHideAndRemember';
 import { palette } from '../../theme/palette';
 
-function SpotCard({ icon, reveal, friendEmoji, onPress, disabled }) {
+function SpotCard({ spot, reveal, friendEmoji, onPress, disabled, isTablet }) {
   const content = (
-    <LinearGradient colors={['#FFFFFF', '#FEF3C7']} style={styles.spotCard}>
-      <Text style={styles.spotEmoji}>{reveal ? friendEmoji : icon}</Text>
+    <LinearGradient colors={['#FFFFFF', '#FEF3C7']} style={[styles.spotCard, isTablet && styles.spotCardTablet]}>
+      <Text style={[styles.spotEmoji, isTablet && styles.spotEmojiTablet]}>{reveal ? friendEmoji : spot.emoji}</Text>
+      <Text style={styles.spotName}>{reveal ? 'Hiding here' : spot.name}</Text>
     </LinearGradient>
   );
 
   if (disabled) {
-    return <View style={styles.spotWrap}>{content}</View>;
+    return <View style={[styles.spotWrap, isTablet && styles.spotWrapTablet]}>{content}</View>;
   }
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.spotWrap, pressed && styles.pressed]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={reveal ? `Hiding spot: ${spot.name}` : `Choose the ${spot.name}`}
+      style={({ pressed }) => [styles.spotWrap, isTablet && styles.spotWrapTablet, pressed && styles.pressed]}
+    >
       {content}
     </Pressable>
   );
@@ -28,6 +34,8 @@ function SpotCard({ icon, reveal, friendEmoji, onPress, disabled }) {
 
 export function HideAndRememberScreen({ navigation }) {
   const { round, previewPhase, score, feedback, showConfetti, handleSpotPress } = useHideAndRemember();
+  const { width } = useWindowDimensions();
+  const isTablet = width >= 768;
 
   return (
     <Screen>
@@ -55,14 +63,15 @@ export function HideAndRememberScreen({ navigation }) {
           <Text style={styles.friendText}>{previewPhase ? 'Watch closely' : 'Tap the right hiding spot'}</Text>
         </View>
 
-        <View style={styles.spotsRow}>
+        <View style={[styles.spotsRow, isTablet && styles.spotsRowTablet]}>
           {round.spots.map((spot, index) => (
             <SpotCard
-              key={`${spot}-${index}`}
-              icon={spot}
+              key={spot.id}
+              spot={spot}
               reveal={previewPhase && index === round.targetIndex}
               friendEmoji={round.friend.emoji}
               disabled={previewPhase}
+              isTablet={isTablet}
               onPress={() => handleSpotPress(index)}
             />
           ))}
@@ -141,17 +150,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12
   },
+  spotsRowTablet: {
+    maxWidth: 760,
+    alignSelf: 'center',
+    width: '100%'
+  },
   spotWrap: {
     flex: 1
+  },
+  spotWrapTablet: {
+    maxWidth: 180
   },
   spotCard: {
     minHeight: 156,
     borderRadius: 28,
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    paddingHorizontal: 8
+  },
+  spotCardTablet: {
+    minHeight: 190
   },
   spotEmoji: {
     fontSize: 56
+  },
+  spotEmojiTablet: {
+    fontSize: 68
+  },
+  spotName: {
+    marginTop: 8,
+    fontSize: 14,
+    fontWeight: '800',
+    color: palette.textPrimary,
+    textTransform: 'capitalize'
   },
   pressed: {
     transform: [{ scale: 0.97 }]
